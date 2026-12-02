@@ -14,16 +14,26 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-
-      - name: Generate Toby Release Keystore (1-Time)
+      - name: Install dependencies
+        run: npm install
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+      - name: Build Debug APK
+        run: cd android && ./gradlew assembleDebug
+      - name: Sign APK with Toby Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          keytool -genkey -v -keystore toby-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias toby -storepass Owlcity0322 -keypass Owlcity0322 -dname "CN=Toby, O=Toby, C=PH"
-          base64 -w 0 toby-release.jks > keystore_base64.txt
-
-      - name: Upload Generated Keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > toby-release.jks
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -n 1)
+          $APKSIGNER sign --ks toby-release.jks --ks-pass pass:"$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass pass:"$KEY_PASSWORD" --out android/app/build/outputs/apk/debug/toby-signed.apk android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Toby-Keystore-Backup
-          path: |
-            toby-release.jks
-            keystore_base64.txt
+          name: Toby-APK
+          path: android/app/build/outputs/apk/debug/toby-signed.apk

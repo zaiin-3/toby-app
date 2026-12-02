@@ -2988,7 +2988,8 @@
       let nextMonth = monthsaryOn(today.getFullYear(), today.getMonth());
       if (nextMonth < today) nextMonth = monthsaryOn(today.getFullYear(), today.getMonth() + 1);
       const daysToMonth = Math.round((nextMonth - today) / DAY_MS);
-      const nextMonthNumber = months + 1;
+      const nextMonthNumber = (nextMonth.getFullYear() - start.getFullYear()) * 12
+        + nextMonth.getMonth() - start.getMonth();
       document.getElementById("monthsaryLabel").textContent = `Month ${nextMonthNumber}`;
       document.getElementById("monthsaryCountdown").textContent =
         daysToMonth === 0 ? "Today ♡" : daysToMonth === 1 ? "Tomorrow ♡" : `In ${daysToMonth} ${daysToMonth === 1 ? "day" : "days"}`;
