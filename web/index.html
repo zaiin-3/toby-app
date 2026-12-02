@@ -465,18 +465,21 @@
           <!-- Greeting + Daily Rhythm Vibe Check-In Card -->
           <div class="surface-card home-intimate-hero p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="space-y-0.5">
+              <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                  <p id="greetingTime" class="text-[11px] uppercase tracking-wider accent-text font-semibold">Good evening</p>
+                  <p id="greetingTime" class="font-editorial italic text-xl accent-text">Good evening,</p>
                   <button type="button" id="homeRefreshBtn" class="text-[11px] text-[var(--text-muted)] hover:accent-text transition" title="Refresh Home">
                     <i id="homeRefreshIcon" class="fa-solid fa-rotate-right"></i>
                   </button>
                   <span id="lastSyncedLabel" class="text-[10px] text-[var(--text-muted)]">Synced just now</span>
                 </div>
-                <h1 class="font-editorial text-3xl text-[var(--text-main)]">
-                  <span id="myDisplayNameHero">You</span> & <span id="partnerDisplayNameHero">Partner</span>
+                <h1 class="font-editorial text-4xl leading-[1.08] text-[var(--text-main)]">
+                  Our own little<br>space, <span id="partnerDisplayNameHero">Partner</span>. <span class="accent-text font-normal">♡</span>
                 </h1>
-                <p id="liveDateText" class="text-[11px] text-[var(--text-muted)] pt-0.5">—</p>
+                <p class="text-[11px] text-[var(--text-muted)] pt-1.5 flex items-center gap-1.5">
+                  <i class="fa-regular fa-calendar accent-text"></i>
+                  <span id="liveDateText">—</span>
+                </p>
               </div>
 
               <div class="flex items-center -space-x-2.5 shrink-0">
@@ -1183,10 +1186,10 @@
 
     const MOOD_CHOICES = [
       { id: "happy", emoji: "🥰", label: "Happy" },
+      { id: "good", emoji: "😊", label: "Good" },
       { id: "calm", emoji: "😌", label: "Calm" },
-      { id: "miss", emoji: "🥺", label: "Missing you" },
-      { id: "tired", emoji: "😴", label: "Tired" },
-      { id: "sad", emoji: "😢", label: "Down" },
+      { id: "miss", emoji: "☹️", label: "Missing you" },
+      { id: "tired", emoji: "😴", label: "Drained" },
       { id: "stressed", emoji: "😵‍💫", label: "Stressed" }
     ];
 
@@ -2345,9 +2348,9 @@
       const myActive = getActiveStatus(me);
       const partnerActive = getActiveStatus(partner);
       document.getElementById("myStatusText").textContent = myActive || DEFAULT_MY_STATUS;
-      document.getElementById("myStatusTime").textContent = myActive ? formatElapsedRhythm(me.statusUpdatedAt) : "24h timer";
+      document.getElementById("myStatusTime").textContent = myActive ? formatElapsedRhythm(me.statusUpdatedAt) : "—";
       document.getElementById("partnerStatusText").textContent = partnerActive || DEFAULT_PARTNER_STATUS;
-      document.getElementById("partnerStatusTime").textContent = partnerActive ? formatElapsedRhythm(partner.statusUpdatedAt) : "24h timer";
+      document.getElementById("partnerStatusTime").textContent = partnerActive ? formatElapsedRhythm(partner.statusUpdatedAt) : "—";
     }
 
     async function saveMyStatus(statusText) {
@@ -2755,7 +2758,6 @@
         headerInit.textContent = (me.name || "?")[0].toUpperCase();
       }
 
-      document.getElementById("myDisplayNameHero").textContent = me.name || "You";
       document.getElementById("partnerDisplayNameHero").textContent = partner?.name || "Partner";
 
       document.getElementById("myStatusOwnerLabel").textContent = `${me.name || "Your"} rhythm`;
@@ -2938,7 +2940,7 @@
       if (hour < 12) greeting = "Good morning";
       else if (hour < 18) greeting = "Good afternoon";
 
-      document.getElementById("greetingTime").textContent = greeting;
+      document.getElementById("greetingTime").textContent = `${greeting},`;
       document.getElementById("liveDateText").textContent = now.toLocaleDateString("en-US", {
         weekday: "long", month: "long", day: "numeric", year: "numeric"
       });
