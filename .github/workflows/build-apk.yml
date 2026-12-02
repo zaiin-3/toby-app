@@ -1,4 +1,4 @@
-﻿name: Build Lereio APK
+﻿name: Build Toby APK
 on:
   push:
     branches: [ main ]
@@ -14,16 +14,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Install dependencies
-        run: npm install
-      - name: Sync Capacitor Android
-        run: npx cap sync android
-      - name: Grant execute permission for gradlew
-        run: chmod +x android/gradlew
-      - name: Build Debug APK
-        run: cd android && ./gradlew assembleDebug
-      - name: Upload APK
+
+      - name: Generate Toby Release Keystore (1-Time)
+        run: |
+          keytool -genkey -v -keystore toby-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias toby -storepass Owlcity0322 -keypass Owlcity0322 -dname "CN=Toby, O=Toby, C=PH"
+          base64 -w 0 toby-release.jks > keystore_base64.txt
+
+      - name: Upload Generated Keystore
         uses: actions/upload-artifact@v4
         with:
-          name: Lereio-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Toby-Keystore-Backup
+          path: |
+            toby-release.jks
+            keystore_base64.txt

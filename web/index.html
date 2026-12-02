@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#171119" />
   <title>Toby</title>
-  <link rel="stylesheet" href="./assets/tailwind.css">
-  <link rel="stylesheet" href="./assets/fonts/fonts.css">
-  <link rel="stylesheet" href="./assets/vendor/fontawesome/css/all.min.css">
-  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css" />
-  <script src="./assets/vendor/leaflet/leaflet.js"></script>
+  <link rel="stylesheet" href="./web/assets/tailwind.css">
+  <link rel="stylesheet" href="./web/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./web/assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="./web/assets/vendor/leaflet/leaflet.css" />
+  <script src="./web/assets/vendor/leaflet/leaflet.js"></script>
 
   <style>
     :root {
@@ -474,12 +474,13 @@
                   <span id="lastSyncedLabel" class="text-[10px] text-[var(--text-muted)]">Synced just now</span>
                 </div>
                 <h1 class="font-editorial text-4xl leading-[1.08] text-[var(--text-main)]">
-                  Our own little<br>space, <span id="partnerDisplayNameHero">Partner</span>. <span class="accent-text font-normal">♡</span>
+                  Our own little<br>space, <span id="myDisplayNameHero">You</span>. <span class="accent-text font-normal">♡</span>
                 </h1>
                 <p class="text-[11px] text-[var(--text-muted)] pt-1.5 flex items-center gap-1.5">
                   <i class="fa-regular fa-calendar accent-text"></i>
                   <span id="liveDateText">—</span>
                 </p>
+                <p id="heroLiveTimeText" class="text-[11px] text-[var(--text-muted)] pt-0.5">—</p>
               </div>
 
               <div class="flex items-center -space-x-2.5 shrink-0">
@@ -511,25 +512,64 @@
             </div>
           </div>
 
+          <!-- Start Date, Monthsary & Anniversary Milestone Card -->
+          <div class="surface-card p-6 flex flex-col items-center text-center">
+            <div id="counterConfiguredView" class="w-full flex flex-col items-center">
+              <p id="startDateBadgeText" class="text-[10px] uppercase tracking-[0.2em] accent-text font-semibold mb-1">Since —</p>
+
+              <div class="relative w-40 h-40 flex items-center justify-center my-1">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 160 160">
+                  <circle cx="80" cy="80" r="68" fill="none" stroke="var(--bg-elevated)" stroke-width="8" />
+                  <circle id="yearProgressRing" cx="80" cy="80" r="68" fill="none" stroke="var(--accent)" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="427.25" stroke-dashoffset="120" class="transition-all duration-700" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="daysCount" class="font-editorial text-5xl text-[var(--text-main)] leading-none">0</span>
+                  <span class="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-1.5">Days Together</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 w-full mt-4">
+                <div class="surface-pill rounded-2xl py-2.5 px-2">
+                  <p id="weeksVal" class="text-base font-semibold text-[var(--text-main)]">0</p>
+                  <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Weeks</p>
+                </div>
+                <div class="surface-pill rounded-2xl py-2.5 px-2">
+                  <p id="monthsVal" class="text-base font-semibold text-[var(--text-main)]">0</p>
+                  <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Months</p>
+                </div>
+                <div class="surface-pill rounded-2xl py-2.5 px-2">
+                  <p id="yearsVal" class="text-base font-semibold text-[var(--text-main)]">0</p>
+                  <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Years</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 w-full mt-2.5 text-left">
+                <div class="surface-pill rounded-2xl p-3">
+                  <p id="monthsaryLabel" class="text-[10px] uppercase tracking-wider accent-text font-semibold">Month 1</p>
+                  <p id="monthsaryCountdown" class="text-xs text-[var(--text-main)] font-medium mt-0.5">—</p>
+                </div>
+                <div class="surface-pill rounded-2xl p-3">
+                  <p id="anniversaryLabel" class="text-[10px] uppercase tracking-wider accent-text font-semibold">1-year anniversary</p>
+                  <p id="anniversaryCountdown" class="text-xs text-[var(--text-main)] font-medium mt-0.5">—</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="counterUnsetView" class="hidden py-5 space-y-3">
+              <p class="font-editorial text-3xl text-[var(--text-main)]">Set Your Start Date</p>
+              <p class="text-xs text-[var(--text-muted)] max-w-[240px] mx-auto">Add your start date to anchor your days, monthsaries, and anniversaries.</p>
+              <button onclick="document.getElementById('openSettingsBtn').click()" class="px-5 py-2.5 rounded-xl accent-bg text-xs font-semibold">
+                Choose Start Date
+              </button>
+            </div>
+          </div>
+
           <!-- Thinking of you -->
           <button type="button" id="thinkingOfYouBtn" class="heart-btn w-full p-4 flex items-center justify-center gap-2.5 transition">
             <i class="fa-solid fa-heart text-lg"></i>
             <span id="thinkingOfYouLabel" class="text-sm font-bold">Thinking of you</span>
           </button>
-
-          <!-- Local times -->
-          <div class="surface-card p-4 grid grid-cols-2 gap-2.5">
-            <div class="surface-pill rounded-2xl p-3">
-              <p id="myTimeLabel" class="text-[11px] font-semibold accent-text truncate">You</p>
-              <p id="myTimeText" class="font-editorial text-3xl text-[var(--text-main)] leading-none mt-1">—</p>
-              <p id="myTimeNote" class="text-[10px] text-[var(--text-muted)] mt-1 truncate">&nbsp;</p>
-            </div>
-            <div class="surface-pill rounded-2xl p-3">
-              <p id="partnerTimeLabel" class="text-[11px] font-semibold accent-text truncate">Partner</p>
-              <p id="partnerTimeText" class="font-editorial text-3xl text-[var(--text-main)] leading-none mt-1">—</p>
-              <p id="partnerTimeNote" class="text-[10px] text-[var(--text-muted)] mt-1 truncate">&nbsp;</p>
-            </div>
-          </div>
 
           <!-- Next meetup -->
           <button type="button" id="meetupCard" class="surface-card w-full p-4 flex items-center justify-between gap-3 text-left">
@@ -639,58 +679,6 @@
             </div>
           </div>
 
-          <!-- Start Date, Monthsary & Anniversary Milestone Card -->
-          <div class="surface-card p-6 flex flex-col items-center text-center">
-            <div id="counterConfiguredView" class="w-full flex flex-col items-center">
-              <p id="startDateBadgeText" class="text-[10px] uppercase tracking-[0.2em] accent-text font-semibold mb-1">Since —</p>
-
-              <div class="relative w-40 h-40 flex items-center justify-center my-1">
-                <svg class="w-full h-full -rotate-90" viewBox="0 0 160 160">
-                  <circle cx="80" cy="80" r="68" fill="none" stroke="var(--bg-elevated)" stroke-width="8" />
-                  <circle id="yearProgressRing" cx="80" cy="80" r="68" fill="none" stroke="var(--accent)" stroke-width="8"
-                    stroke-linecap="round" stroke-dasharray="427.25" stroke-dashoffset="120" class="transition-all duration-700" />
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span id="daysCount" class="font-editorial text-5xl text-[var(--text-main)] leading-none">0</span>
-                  <span class="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-1.5">Days Together</span>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2.5 w-full mt-4">
-                <div class="surface-pill rounded-2xl py-2.5 px-2">
-                  <p id="weeksVal" class="text-base font-semibold text-[var(--text-main)]">0</p>
-                  <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Weeks</p>
-                </div>
-                <div class="surface-pill rounded-2xl py-2.5 px-2">
-                  <p id="monthsVal" class="text-base font-semibold text-[var(--text-main)]">0</p>
-                  <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Months</p>
-                </div>
-                <div class="surface-pill rounded-2xl py-2.5 px-2">
-                  <p id="yearsVal" class="text-base font-semibold text-[var(--text-main)]">0</p>
-                  <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Years</p>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5 w-full mt-2.5 text-left">
-                <div class="surface-pill rounded-2xl p-3">
-                  <p id="monthsaryLabel" class="text-[10px] uppercase tracking-wider accent-text font-semibold">Next Monthsary</p>
-                  <p id="monthsaryCountdown" class="text-xs text-[var(--text-main)] font-medium mt-0.5">—</p>
-                </div>
-                <div class="surface-pill rounded-2xl p-3">
-                  <p id="anniversaryLabel" class="text-[10px] uppercase tracking-wider accent-text font-semibold">Next Anniversary</p>
-                  <p id="anniversaryCountdown" class="text-xs text-[var(--text-main)] font-medium mt-0.5">—</p>
-                </div>
-              </div>
-            </div>
-
-            <div id="counterUnsetView" class="hidden py-5 space-y-3">
-              <p class="font-editorial text-3xl text-[var(--text-main)]">Set Your Start Date</p>
-              <p class="text-xs text-[var(--text-muted)] max-w-[240px] mx-auto">Add your start date to anchor your days, monthsaries, and anniversaries.</p>
-              <button onclick="document.getElementById('openSettingsBtn').click()" class="px-5 py-2.5 rounded-xl accent-bg text-xs font-semibold">
-                Choose Start Date
-              </button>
-            </div>
-          </div>
         </section>
 
         <!-- ==================== TAB 2: DIRECT CHAT ==================== -->
@@ -1129,7 +1117,7 @@
       initializeFirestore, persistentLocalCache,
       doc, setDoc, getDoc, updateDoc, deleteDoc,
       collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, arrayUnion, arrayRemove, FieldPath
-    } from "./assets/firebase-bundle.js";
+    } from "./web/assets/firebase-bundle.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAEQMIwaW5bvh0-7SlqSsoBk3UO6zPZw8w",
@@ -2217,7 +2205,7 @@
           renderFeed(allPosts);
           renderMeetup();
         }
-      }));
+      }, onListenErr("room")));
 
       unsubscribers.push(onSnapshot(collection(db, "rooms", code, "members"), (snap) => {
         membersMap = {};
@@ -2227,7 +2215,7 @@
         renderWhisper();
         renderNotifications();
         renderMood();
-      }));
+      }, onListenErr("members")));
 
       let chatLimit = 50;
       let unsubscribeChat = null;
@@ -2252,7 +2240,7 @@
             listenToChat();
           }, shouldPreserveChatScroll);
           renderNotifications();
-        });
+        }, onListenErr("chat"));
       };
       listenToChat();
       unsubscribers.push(() => {
@@ -2271,7 +2259,7 @@
           markSyncedNow();
           renderMemories();
           renderNotifications();
-        });
+        }, onListenErr("memories"));
       };
       loadOlderMemories = () => {
         memoriesLimit += 30;
@@ -2289,7 +2277,7 @@
         markSyncedNow();
         renderFeed(allPosts);
         renderNotifications();
-      }));
+      }, onListenErr("feed")));
 
       const pingQ = query(collection(db, "rooms", code, "pings"), orderBy("createdAt", "desc"), limit(20));
       unsubscribers.push(onSnapshot(pingQ, (snap) => {
@@ -2297,7 +2285,7 @@
         snap.forEach((d) => allPings.push({ id: d.id, ...d.data() }));
         markSyncedNow();
         renderNotifications();
-      }));
+      }, onListenErr("pings")));
 
       const moodQ = query(collection(db, "rooms", code, "moods"), orderBy("updatedAt", "desc"), limit(120));
       unsubscribers.push(onSnapshot(moodQ, (snap) => {
@@ -2310,7 +2298,7 @@
           selectedMoodId = myToday.moodId || "";
         }
         renderMood();
-      }));
+      }, onListenErr("moods")));
     }
 
     function getMyProfile() {
@@ -2758,7 +2746,7 @@
         headerInit.textContent = (me.name || "?")[0].toUpperCase();
       }
 
-      document.getElementById("partnerDisplayNameHero").textContent = partner?.name || "Partner";
+      document.getElementById("myDisplayNameHero").textContent = me.name || "You";
 
       document.getElementById("myStatusOwnerLabel").textContent = `${me.name || "Your"} rhythm`;
       document.getElementById("partnerStatusOwnerLabel").textContent = `${partner?.name || "Partner"}'s rhythm`;
@@ -2988,8 +2976,10 @@
       let nextAnniv = new Date(today.getFullYear(), start.getMonth(), start.getDate());
       if (nextAnniv < today) nextAnniv.setFullYear(today.getFullYear() + 1);
       const daysToAnniv = Math.round((nextAnniv - today) / DAY_MS);
+      const nextYearNumber = nextAnniv.getFullYear() - start.getFullYear();
+      document.getElementById("anniversaryLabel").textContent = `${nextYearNumber}-year anniversary`;
       document.getElementById("anniversaryCountdown").textContent =
-        daysToAnniv === 0 ? "Today! ♡" : `In ${daysToAnniv} ${daysToAnniv === 1 ? "day" : "days"}`;
+        daysToAnniv === 0 ? "Today ♡" : daysToAnniv === 1 ? "Tomorrow ♡" : `In ${daysToAnniv} ${daysToAnniv === 1 ? "day" : "days"}`;
 
       const monthsaryOn = (year, month) => {
         const lastDay = new Date(year, month + 1, 0).getDate();
@@ -2998,9 +2988,10 @@
       let nextMonth = monthsaryOn(today.getFullYear(), today.getMonth());
       if (nextMonth < today) nextMonth = monthsaryOn(today.getFullYear(), today.getMonth() + 1);
       const daysToMonth = Math.round((nextMonth - today) / DAY_MS);
-      document.getElementById("monthsaryLabel").textContent = `Monthsary #${months + 1}`;
+      const nextMonthNumber = months + 1;
+      document.getElementById("monthsaryLabel").textContent = `Month ${nextMonthNumber}`;
       document.getElementById("monthsaryCountdown").textContent =
-        daysToMonth === 0 ? "Today! ♡" : `In ${daysToMonth} ${daysToMonth === 1 ? "day" : "days"}`;
+        daysToMonth === 0 ? "Today ♡" : daysToMonth === 1 ? "Tomorrow ♡" : `In ${daysToMonth} ${daysToMonth === 1 ? "day" : "days"}`;
     }
 
     function triggerHomeRefresh() {
@@ -3928,6 +3919,28 @@
       return `${y}-${m}-${d}`;
     }
 
+    const LEGACY_MOOD_EMOJIS = {
+      awful: "😤",
+      sad: "😢",
+      down: "😢",
+      meh: "😕",
+      neutral: "😐",
+      calm: "😌",
+      good: "🙂",
+      happy: "😊",
+      amazing: "😍",
+      miss: "🥺",
+      tired: "😴",
+      stressed: "😵‍💫"
+    };
+
+    function getMoodEmojiById(id) {
+      if (!id) return "·";
+      const found = MOOD_CHOICES.find((c) => c.id === id);
+      if (found) return found.emoji;
+      return LEGACY_MOOD_EMOJIS[String(id).toLowerCase()] || "💭";
+    }
+
     function renderMood() {
       const picker = document.getElementById("moodPicker");
       if (!picker) return;
@@ -3962,7 +3975,7 @@
       const savedBadge = document.getElementById("moodSaved");
       if (myToday && myToday.moodId) {
         savedBadge?.classList.remove("hidden");
-        const choice = MOOD_CHOICES.find((c) => c.id === myToday.moodId) || { emoji: "💭", label: myToday.moodId };
+        const choice = MOOD_CHOICES.find((c) => c.id === myToday.moodId) || { emoji: getMoodEmojiById(myToday.moodId), label: myToday.moodId };
         myBox.innerHTML = `
           <div class="surface-pill rounded-2xl p-3 flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5 min-w-0">
@@ -3989,7 +4002,7 @@
       document.getElementById("partnerMoodTitle").textContent = `${partner?.name || "Partner"}'s latest`;
       const partnerBox = document.getElementById("partnerMoodBox");
       if (partnerLatest && partnerLatest.moodId) {
-        const pChoice = MOOD_CHOICES.find((c) => c.id === partnerLatest.moodId) || { emoji: "💭", label: partnerLatest.moodId };
+        const pChoice = MOOD_CHOICES.find((c) => c.id === partnerLatest.moodId) || { emoji: getMoodEmojiById(partnerLatest.moodId), label: partnerLatest.moodId };
         partnerBox.innerHTML = `
           <div class="surface-pill rounded-2xl p-3 flex items-start gap-2.5">
             <span class="text-2xl shrink-0">${pChoice.emoji}</span>
@@ -4032,8 +4045,8 @@
         const theirs = allMoods.find((m) => m.uid !== currentUser?.uid && m.dateKey === key);
         if (mine || theirs) loggedCount++;
 
-        const myEmoji = mine ? (MOOD_CHOICES.find((c) => c.id === mine.moodId)?.emoji || "💭") : "·";
-        const theirEmoji = theirs ? (MOOD_CHOICES.find((c) => c.id === theirs.moodId)?.emoji || "💭") : "·";
+        const myEmoji = mine ? getMoodEmojiById(mine.moodId) : "·";
+        const theirEmoji = theirs ? getMoodEmojiById(theirs.moodId) : "·";
 
         daysHtml.push(`
           <div class="surface-pill rounded-xl px-3 py-2 flex items-center justify-between text-xs">
@@ -4159,6 +4172,15 @@
       setTimeout(() => t.remove(), 3500);
     }
 
+    let lastListenErrAt = 0;
+    const onListenErr = (label) => (err) => {
+      console.warn(`${label} listener error`, err);
+      if (Date.now() - lastListenErrAt > 10000) {
+        lastListenErrAt = Date.now();
+        showToast("Sync problem, check your connection");
+      }
+    };
+
     async function saveMyTimezone() {
       if (!activeRoomCode || !currentUser) return;
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -4169,35 +4191,9 @@
     }
 
     function renderLocalTimes() {
-      const now = new Date();
-      const me = getMyProfile();
-      const partner = getPartnerProfile();
-      const myTz = me.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const partnerTz = partner?.timezone || "";
-
-      const timeIn = (tz) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(now);
-      const hourIn = (tz) => Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(now));
-      const noteFor = (h) => {
-        if (h >= 23 || h < 6) return "😴 Sleeping hours";
-        if (h < 9) return "🌅 Early morning";
-        if (h >= 18) return "🌙 Evening";
-        return "☀️ Daytime";
-      };
-
-      const setCard = (prefix, label, tz, emptyNote) => {
-        document.getElementById(`${prefix}TimeLabel`).textContent = label;
-        try {
-          if (!tz) throw new Error("no tz");
-          document.getElementById(`${prefix}TimeText`).textContent = timeIn(tz);
-          document.getElementById(`${prefix}TimeNote`).textContent = noteFor(hourIn(tz));
-        } catch (_) {
-          document.getElementById(`${prefix}TimeText`).textContent = "—";
-          document.getElementById(`${prefix}TimeNote`).textContent = emptyNote;
-        }
-      };
-
-      setCard("my", me.name || "You", myTz, "");
-      setCard("partner", partner?.name || "Partner", partnerTz, partner ? "Waiting for their app" : "Not joined yet");
+      const el = document.getElementById("heroLiveTimeText");
+      if (!el) return;
+      el.textContent = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     }
 
     function renderMeetup() {
@@ -4359,7 +4355,14 @@
       }
     }
 
-    setInterval(() => { renderLocalTimes(); renderMeetup(); renderStatusLines(); }, 15000);
+    function refreshLocationAgeLabels() {
+      const me = getMyProfile();
+      const partner = getPartnerProfile();
+      if (me?.location) document.getElementById("myLocTimeText").textContent = formatTimeAgo(me.location.updatedAt);
+      if (partner?.location) document.getElementById("partnerLocTimeText").textContent = formatTimeAgo(partner.location.updatedAt);
+    }
+
+    setInterval(() => { renderLocalTimes(); renderMeetup(); renderStatusLines(); refreshLocationAgeLabels(); }, 15000);
   </script>
 </body>
 </html>
