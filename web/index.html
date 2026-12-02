@@ -466,13 +466,7 @@
           <div class="surface-card home-intimate-hero p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <p id="greetingTime" class="font-editorial italic text-xl accent-text">Good evening,</p>
-                  <button type="button" id="homeRefreshBtn" class="text-[11px] text-[var(--text-muted)] hover:accent-text transition" title="Refresh Home">
-                    <i id="homeRefreshIcon" class="fa-solid fa-rotate-right"></i>
-                  </button>
-                  <span id="lastSyncedLabel" class="text-[10px] text-[var(--text-muted)]">Synced just now</span>
-                </div>
+                <p id="greetingTime" class="font-editorial italic text-xl accent-text">Good evening,</p>
                 <h1 class="font-editorial text-4xl leading-[1.08] text-[var(--text-main)]">
                   Our own little<br>space, <span id="myDisplayNameHero">You</span>. <span class="accent-text font-normal">♡</span>
                 </h1>
@@ -1176,7 +1170,7 @@
       { id: "happy", emoji: "🥰", label: "Happy" },
       { id: "good", emoji: "😊", label: "Good" },
       { id: "calm", emoji: "😌", label: "Calm" },
-      { id: "miss", emoji: "☹️", label: "Missing you" },
+      { id: "miss", emoji: "☹️", label: "Sad" },
       { id: "tired", emoji: "😴", label: "Drained" },
       { id: "stressed", emoji: "😵‍💫", label: "Stressed" }
     ];
@@ -1250,10 +1244,6 @@
     // ==================== CONNECTION & OFFLINE AWARENESS ====================
     function markSyncedNow() {
       lastSyncedAt = Date.now();
-      const el = document.getElementById("lastSyncedLabel");
-      if (el) {
-        el.textContent = navigator.onLine === false ? "Cached offline" : "Synced just now";
-      }
     }
 
     function updateConnectionPill() {
@@ -2933,13 +2923,6 @@
         weekday: "long", month: "long", day: "numeric", year: "numeric"
       });
 
-      const syncEl = document.getElementById("lastSyncedLabel");
-      if (syncEl) {
-        syncEl.textContent = navigator.onLine === false
-          ? `Cached · ${formatTimeAgo(lastSyncedAt)}`
-          : `Synced · ${formatTimeAgo(lastSyncedAt)}`;
-      }
-
       if (!spaceData.startDate) {
         document.getElementById("counterConfiguredView").classList.add("hidden");
         document.getElementById("counterUnsetView").classList.remove("hidden");
@@ -2996,12 +2979,10 @@
     }
 
     function triggerHomeRefresh() {
-      const icon = document.getElementById("homeRefreshIcon");
       const pullIcon = document.getElementById("pullRefreshIcon");
       const pullLabel = document.getElementById("pullRefreshLabel");
       const pullWrap = document.getElementById("pullRefreshIndicator");
 
-      icon?.classList.add("fa-spin");
       pullWrap?.classList.remove("hidden");
       pullWrap?.classList.add("flex");
       pullIcon?.classList.add("fa-spin");
@@ -3014,14 +2995,11 @@
       renderNotifications();
 
       setTimeout(() => {
-        icon?.classList.remove("fa-spin");
         pullIcon?.classList.remove("fa-spin");
         pullWrap?.classList.add("hidden");
         pullWrap?.classList.remove("flex");
       }, 450);
     }
-
-    document.getElementById("homeRefreshBtn").addEventListener("click", triggerHomeRefresh);
 
     const homeSec = document.getElementById("tab-home");
     let pullStartY = 0;
@@ -4048,14 +4026,21 @@
 
         const myEmoji = mine ? getMoodEmojiById(mine.moodId) : "·";
         const theirEmoji = theirs ? getMoodEmojiById(theirs.moodId) : "·";
+        const dayNotes = [
+          mine?.note ? `${escapeHtml(getMyProfile().name || "You")}: ${escapeHtml(mine.note)}` : "",
+          theirs?.note ? `${escapeHtml(partner?.name || "Partner")}: ${escapeHtml(theirs.note)}` : ""
+        ].filter(Boolean).map((note) => `<p class="text-[11px] text-[var(--text-muted)] break-words">${note}</p>`).join("");
 
         daysHtml.push(`
-          <div class="surface-pill rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-            <span class="text-[var(--text-muted)]">${dayLabel}</span>
-            <div class="flex items-center gap-3">
-              <span title="You">${myEmoji}</span>
-              <span title="${escapeHtml(partner?.name || "Partner")}">${theirEmoji}</span>
+          <div class="surface-pill rounded-xl px-3 py-2 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[var(--text-muted)]">${dayLabel}</span>
+              <div class="flex items-center gap-3">
+                <span title="You">${myEmoji}</span>
+                <span title="${escapeHtml(partner?.name || "Partner")}">${theirEmoji}</span>
+              </div>
             </div>
+            ${dayNotes ? `<div class="space-y-0.5">${dayNotes}</div>` : ""}
           </div>
         `);
       }
