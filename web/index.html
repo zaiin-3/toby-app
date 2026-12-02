@@ -1111,7 +1111,7 @@
       initializeFirestore, persistentLocalCache,
       doc, setDoc, getDoc, updateDoc, deleteDoc,
       collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, arrayUnion, arrayRemove, FieldPath
-    } from "./web/assets/firebase-bundle.js";
+    } from "./assets/firebase-bundle.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAEQMIwaW5bvh0-7SlqSsoBk3UO6zPZw8w",
@@ -1834,7 +1834,7 @@
           document.getElementById("authScreen").classList.remove("hidden");
         }
       }
-    }, 3500);
+    }, 1500);
 
     onAuthStateChanged(auth, async (user) => {
       clearTimeout(startupFailsafe);
@@ -1864,6 +1864,7 @@
 
       if (hintedRoom && !activeRoomCode) {
         await enterRoom(hintedRoom, false, true);
+        loadingEl.classList.add("hidden");
       }
 
       try {
