@@ -1,0 +1,13 @@
+services:
+  - type: worker
+    name: toby-push-worker
+    runtime: node
+    rootDir: push-worker
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false # paste the service account JSON in the Render dashboard
+      - key: CATCHUP_MINUTES
+        value: "10"

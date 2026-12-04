@@ -1,0 +1,15 @@
+{
+  "name": "push-worker",
+  "private": true,
+  "description": "Render background worker that sends FCM push notifications for new Firestore items",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0"
+  }
+}
