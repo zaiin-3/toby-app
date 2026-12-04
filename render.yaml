@@ -1,13 +1,16 @@
 services:
-  - type: worker
+  # Free web service (not a paid background worker). It exposes /health so an
+  # uptime pinger (UptimeRobot / cron-job.org) can keep it awake 24/7.
+  - type: web
     name: toby-push-worker
     runtime: node
     rootDir: push-worker
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /health
     envVars:
       - key: FIREBASE_SERVICE_ACCOUNT
         sync: false # paste the service account JSON in the Render dashboard
       - key: CATCHUP_MINUTES
-        value: "10"
+        value: "30"

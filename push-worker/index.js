@@ -1,11 +1,17 @@
-// Render background worker: listens to Firestore and sends FCM push notifications
+// Push worker: listens to Firestore and sends FCM push notifications
 // to the partner whenever a chat message, photo, note or "thinking of you" ping is created.
 //
+// Runs as a Render *free web service*: it serves GET / and GET /health on $PORT so an
+// uptime pinger (UptimeRobot / cron-job.org) can hit it every 5 minutes and stop Render
+// from spinning it down after 15 minutes of no traffic.
+//
 // Env vars:
+//   PORT                      - set automatically by Render (default 10000 locally)
 //   FIREBASE_SERVICE_ACCOUNT  - full JSON of a Firebase service account key (required)
 //   CATCHUP_MINUTES           - on start, also notify for items created this many minutes
 //                               before the last checkpoint/start (default 10)
 
+const http = require("node:http");
 const { initializeApp, cert } = require("firebase-admin/app");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
@@ -97,6 +103,7 @@ async function notifyPartner({ code, senderUid, title, body, tab }) {
   if (invalid.length) {
     await partnerSnap.ref.update({ fcmTokens: FieldValue.arrayRemove(...invalid) });
   }
+  lastNotifyAt = new Date().toISOString();
   console.log(`[${code}] ${tab}: sent ${response.successCount}/${tokens.length}`);
 }
 
@@ -125,7 +132,30 @@ function unwatchRoom(code) {
   roomListeners.delete(code);
 }
 
+const startedAt = new Date();
+let lastNotifyAt = null;
+
+function startHealthServer() {
+  const port = Number(process.env.PORT || 10000);
+  http.createServer((req, res) => {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405).end();
+      return;
+    }
+    const body = JSON.stringify({
+      ok: true,
+      rooms: roomListeners.size,
+      uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
+      lastNotifyAt
+    });
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(req.method === "HEAD" ? undefined : body);
+  }).listen(port, () => console.log(`Health server listening on port ${port}`));
+}
+
 async function main() {
+  startHealthServer();
+
   const cp = await checkpointRef.get();
   const lastSeen = cp.exists && cp.data().lastAlive?.toMillis ? cp.data().lastAlive.toMillis() : Date.now();
   // Catch up on anything created while the worker was down (bounded), but never earlier than CATCHUP window.
