@@ -65,8 +65,8 @@
     .app-shell {
       width: 100%;
       max-width: 440px;
-      height: 100dvh;
-      max-height: 100dvh;
+      height: var(--app-h, 100dvh);
+      max-height: var(--app-h, 100dvh);
       background-color: var(--bg-base);
       background-image: radial-gradient(circle at 50% 0%, var(--accent-glow) 0%, transparent 58%);
       display: flex;
@@ -215,7 +215,8 @@
       border-top: 1px solid var(--border-soft);
       padding: 10px 12px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       gap: 8px;
     }
 
@@ -223,6 +224,18 @@
       #chatForm {
         position: absolute;
       }
+    }
+
+    body.kb-open nav {
+      display: none !important;
+    }
+
+    body.kb-open #chatForm {
+      bottom: 0;
+    }
+
+    body.kb-open #chatMessagesContainer {
+      padding-bottom: 76px;
     }
 
     /* Pin pad styling */
@@ -680,15 +693,26 @@
           <div id="chatMessagesContainer" class="no-scrollbar space-y-3"></div>
 
           <form id="chatForm">
-            <label class="w-9 h-9 rounded-full surface-pill flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer shrink-0">
-              <i class="fa-regular fa-image text-sm"></i>
-              <input id="chatImageInput" type="file" accept="image/*" class="hidden">
-            </label>
-            <input id="chatInput" type="text" placeholder="Write a message..." autocomplete="off"
-              class="flex-1 bg-[var(--bg-elevated)] text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] rounded-full px-4 py-2.5 border border-[var(--border-soft)] focus:outline-none focus:border-[var(--accent)]" />
-            <button type="submit" class="w-9 h-9 rounded-full accent-bg flex items-center justify-center shrink-0 hover:opacity-90 transition">
-              <i class="fa-solid fa-paper-plane text-xs"></i>
-            </button>
+            <div id="chatReplyPreview" class="hidden flex items-center justify-between gap-2 bg-[var(--bg-elevated)] border-l-2 border-[var(--accent)] rounded-xl px-3 py-2">
+              <div class="min-w-0">
+                <p id="chatReplyAuthor" class="text-[11px] font-semibold accent-text truncate">Replying to</p>
+                <p id="chatReplySnippet" class="text-xs text-[var(--text-muted)] truncate"></p>
+              </div>
+              <button type="button" id="cancelChatReplyBtn" class="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-main)] shrink-0" title="Cancel reply">
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="w-9 h-9 rounded-full surface-pill flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer shrink-0">
+                <i class="fa-regular fa-image text-sm"></i>
+                <input id="chatImageInput" type="file" accept="image/*" class="hidden">
+              </label>
+              <input id="chatInput" type="text" placeholder="Write a message..." autocomplete="off"
+                class="flex-1 bg-[var(--bg-elevated)] text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] rounded-full px-4 py-2.5 border border-[var(--border-soft)] focus:outline-none focus:border-[var(--accent)]" />
+              <button type="submit" class="w-9 h-9 rounded-full accent-bg flex items-center justify-center shrink-0 hover:opacity-90 transition">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </div>
           </form>
         </section>
 
@@ -886,7 +910,7 @@
         <img id="photoViewerImg" src="" class="max-w-full max-h-full object-contain rounded-xl" alt="Full screen">
       </div>
 
-      <p class="text-center text-[11px] text-white/50 pb-1">Tap Save to export or download photo</p>
+      <p class="text-center text-[11px] text-white/50 pb-1">Tap Save to download photo</p>
     </div>
 
     <!-- ==================== EMOJI REACTION PICKER MODAL (FOR CHAT & NOTES) ==================== -->
@@ -933,6 +957,11 @@
             Set
           </button>
         </form>
+
+        <button type="button" id="clearMyStatusBtn" class="hidden w-full py-2 rounded-xl surface-pill text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition flex items-center justify-center gap-1.5">
+          <i class="fa-regular fa-trash-can text-[11px]"></i>
+          <span>Clear active rhythm</span>
+        </button>
       </div>
     </div>
 
@@ -1137,6 +1166,8 @@
     const DISTANCE_TRACK_SCALE_KM = 950;
     const AUTO_LOC_COOLDOWN_MS = 10 * 60 * 1000;
     const STATUS_EXPIRY_MS = 24 * 60 * 60 * 1000;
+    const CHAT_EDIT_LIMIT_MS = 15 * 60 * 1000;
+    const CHAT_UNSEND_LIMIT_MS = 60 * 60 * 1000;
     const DEFAULT_MY_STATUS = "💭 Set rhythm...";
     const DEFAULT_PARTNER_STATUS = "♡ Quietly here";
 
@@ -1218,6 +1249,7 @@
     let whisperIndex = 0;
     let pendingAvatarBase64 = null;
     let activeReactionTarget = null;
+    let replyingToMessage = null;
     let activeViewerDataUrl = "";
     let activeViewerMemory = null;
     let unsubscribers = [];
@@ -1274,6 +1306,7 @@
 
     // ==================== 4-DIGIT PRIVACY PIN LOCK ====================
     let enteredPin = "";
+    let pinLastUnlockedAt = 0;
 
     function getSavedPin() {
       return localStorage.getItem(LOCAL_PIN_KEY) || "";
@@ -1330,6 +1363,7 @@
 
         if (enteredPin.length === 4) {
           if (enteredPin === saved) {
+            pinLastUnlockedAt = Date.now();
             setTimeout(() => {
               document.getElementById("pinLockOverlay").classList.add("hidden");
               enteredPin = "";
@@ -1365,6 +1399,7 @@
         return;
       }
       localStorage.setItem(LOCAL_PIN_KEY, clean);
+      pinLastUnlockedAt = Date.now();
       refreshPinSettingsUI();
       await showAlert("PIN is on for this device.", "Done");
     });
@@ -1408,7 +1443,7 @@
       document.getElementById("photoViewerModal").classList.add("hidden");
       activeViewerDataUrl = "";
       activeViewerMemory = null;
-      await deleteDoc(doc(db, "rooms", activeRoomCode, "memories", targetId));
+      bg(deleteDoc(doc(db, "rooms", activeRoomCode, "memories", targetId)));
     });
 
     document.getElementById("saveViewerPhotoBtn").addEventListener("click", async () => {
@@ -1506,12 +1541,14 @@
 
       const acc = ACCENTS[currentAccent];
       const root = document.documentElement.style;
+      const themeMetaColor = currentMode === "dark" ? "#171119" : "#fdf8fa";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeMetaColor);
 
       try {
         const statusBar = window.Capacitor?.Plugins?.StatusBar;
         if (statusBar) {
           statusBar.setStyle({ style: currentMode === "dark" ? "DARK" : "LIGHT" });
-          statusBar.setBackgroundColor({ color: currentMode === "dark" ? "#171119" : "#fdf8fa" });
+          statusBar.setBackgroundColor({ color: themeMetaColor });
         }
       } catch (_) {}
 
@@ -1581,6 +1618,13 @@
         .replace(/>/g, "&gt;")
         .replace(/'/g, "&#39;")
         .replace(/"/g, "&quot;");
+    }
+
+    function safeImageUrl(url) {
+      const s = String(url || "").trim();
+      if (/^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return escapeHtml(s);
+      return "";
     }
 
     let dialogDone = null;
@@ -1945,6 +1989,8 @@
       moodTouched = false;
       lastRoomTheme = "";
       lastMapCoordsKey = "";
+      replyingToMessage = null;
+      renderChatReplyPreview();
       document.getElementById("chatMessagesContainer").innerHTML = "";
       document.getElementById("albumFilterBar").innerHTML = "";
       document.getElementById("memoriesGrid").innerHTML = "";
@@ -2343,11 +2389,21 @@
       document.getElementById("statusModal").classList.add("hidden");
     }
 
+    function clearMyStatus() {
+      if (!activeRoomCode || !currentUser) return;
+      bg(updateDoc(doc(db, "rooms", activeRoomCode, "members", currentUser.uid), {
+        status: "",
+        statusUpdatedAt: 0
+      }));
+      document.getElementById("statusModal").classList.add("hidden");
+    }
+
     document.getElementById("openMyStatusBtn").addEventListener("click", () => {
       const me = getMyProfile();
+      const myActive = getActiveStatus(me);
       const grid = document.getElementById("statusPresetGrid");
       grid.innerHTML = STATUS_PRESETS.map((preset) => {
-        const active = getActiveStatus(me) === preset;
+        const active = myActive === preset;
         return `
           <button type="button" data-status-val="${escapeHtml(preset)}"
             class="status-preset-btn py-2.5 px-3 rounded-xl surface-pill text-xs text-left font-medium transition ${active ? "border border-[var(--accent)] accent-text font-semibold" : "text-[var(--text-main)]"}">
@@ -2360,9 +2416,12 @@
         btn.addEventListener("click", () => saveMyStatus(btn.dataset.statusVal));
       });
 
+      document.getElementById("clearMyStatusBtn")?.classList.toggle("hidden", !myActive);
       document.getElementById("customStatusInput").value = "";
       document.getElementById("statusModal").classList.remove("hidden");
     });
+
+    document.getElementById("clearMyStatusBtn").addEventListener("click", clearMyStatus);
 
     document.getElementById("customStatusForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2420,8 +2479,7 @@
         tag: "Inside Note",
         text: `"${note.trim()}"`
       };
-      const updated = [newEntry, ...(Array.isArray(spaceData.whispers) ? spaceData.whispers : [])];
-      await updateDoc(doc(db, "rooms", activeRoomCode), { whispers: updated });
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { whispers: arrayUnion(newEntry) }));
       whisperIndex = 0;
       renderWhisper();
     });
@@ -2434,7 +2492,7 @@
       const updated = (Array.isArray(spaceData.whispers) ? spaceData.whispers : []).map((w) =>
         w.id === currentItem.id ? { ...w, pinned: !w.pinned } : w
       );
-      await updateDoc(doc(db, "rooms", activeRoomCode), { whispers: updated });
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { whispers: updated }));
       whisperIndex = 0;
     });
 
@@ -2444,10 +2502,7 @@
       if (!currentItem || currentItem.isDefault || !currentItem.id) return;
       if (!(await askConfirm("Remove this note?", "", { okText: "Remove" }))) return;
 
-      const updated = (Array.isArray(spaceData.whispers) ? spaceData.whispers : []).filter(
-        (w) => w.id !== currentItem.id
-      );
-      await updateDoc(doc(db, "rooms", activeRoomCode), { whispers: updated });
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { whispers: arrayRemove(currentItem) }));
       whisperIndex = 0;
     });
 
@@ -2629,8 +2684,9 @@
     }
 
     function createAvatarDivIcon(profile, fallbackChar) {
-      const inner = profile?.photo
-        ? `<img src="${profile.photo}" alt="Pin">`
+      const safePhoto = safeImageUrl(profile?.photo);
+      const inner = safePhoto
+        ? `<img src="${safePhoto}" alt="Pin">`
         : escapeHtml((profile?.name || fallbackChar)[0].toUpperCase());
       return L.divIcon({
         className: "",
@@ -2744,8 +2800,9 @@
       renderStatusLines();
 
       const myWrap = document.getElementById("heroMyAvatarWrap");
-      myWrap.innerHTML = me.photo
-        ? `<img src="${me.photo}" class="w-full h-full object-cover">`
+      const mySafePhoto = safeImageUrl(me.photo);
+      myWrap.innerHTML = mySafePhoto
+        ? `<img src="${mySafePhoto}" class="w-full h-full object-cover">`
         : escapeHtml((me.name || "Me")[0].toUpperCase());
 
       const partnerWrap = document.getElementById("heroPartnerAvatarWrap");
@@ -2754,8 +2811,9 @@
       if (partner) {
         inviteBanner.classList.add("hidden");
         document.getElementById("chatInput").placeholder = `Message ${partner.name || "partner"}...`;
-        const pHtml = partner.photo
-          ? `<img src="${partner.photo}" class="w-full h-full object-cover">`
+        const partnerSafePhoto = safeImageUrl(partner.photo);
+        const pHtml = partnerSafePhoto
+          ? `<img src="${partnerSafePhoto}" class="w-full h-full object-cover">`
           : escapeHtml((partner.name || "♡")[0].toUpperCase());
         partnerWrap.innerHTML = pHtml;
       } else {
@@ -2943,27 +3001,33 @@
       let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
       if (now.getDate() < start.getDate()) months--;
       months = Math.max(0, months);
-      const years = Math.floor(totalDays / 365.25);
+      const years = Math.floor(months / 12);
 
       document.getElementById("daysCount").textContent = totalDays;
       document.getElementById("weeksVal").textContent = weeks;
       document.getElementById("monthsVal").textContent = months;
       document.getElementById("yearsVal").textContent = years;
 
-      const daysIntoYear = totalDays % 365;
-      const circumference = 427.25;
-      document.getElementById("yearProgressRing").style.strokeDashoffset = circumference - (daysIntoYear / 365) * circumference;
-
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const DAY_MS = 1000 * 60 * 60 * 24;
 
-      let nextAnniv = new Date(today.getFullYear(), start.getMonth(), start.getDate());
-      if (nextAnniv < today) nextAnniv.setFullYear(today.getFullYear() + 1);
+      const annivOn = (year) => {
+        const lastDay = new Date(year, start.getMonth() + 1, 0).getDate();
+        return new Date(year, start.getMonth(), Math.min(start.getDate(), lastDay));
+      };
+      let nextAnniv = annivOn(today.getFullYear());
+      if (nextAnniv < today) nextAnniv = annivOn(today.getFullYear() + 1);
+      const lastAnniv = annivOn(nextAnniv.getFullYear() - 1);
+      const yearSpanDays = Math.max(1, Math.round((nextAnniv - lastAnniv) / DAY_MS));
+      const daysIntoYear = Math.max(0, Math.round((today - lastAnniv) / DAY_MS));
+      const circumference = 427.25;
+      document.getElementById("yearProgressRing").style.strokeDashoffset = circumference - (daysIntoYear / yearSpanDays) * circumference;
+
       const daysToAnniv = Math.round((nextAnniv - today) / DAY_MS);
       const nextYearNumber = nextAnniv.getFullYear() - start.getFullYear();
       document.getElementById("anniversaryLabel").textContent = `${nextYearNumber}-year anniversary`;
       document.getElementById("anniversaryCountdown").textContent =
-        daysToAnniv === 0 ? "Today ♡" : daysToAnniv === 1 ? "Tomorrow ♡" : `In ${daysToAnniv} ${daysToAnniv === 1 ? "day" : "days"}`;
+        daysToAnniv === 0 ? "Today ♡" : daysToAnniv === 1 ? "Tomorrow ♡" : `In ${daysToAnniv} days`;
 
       const monthsaryOn = (year, month) => {
         const lastDay = new Date(year, month + 1, 0).getDate();
@@ -2976,7 +3040,7 @@
         + nextMonth.getMonth() - start.getMonth();
       document.getElementById("monthsaryLabel").textContent = `Month ${nextMonthNumber}`;
       document.getElementById("monthsaryCountdown").textContent =
-        daysToMonth === 0 ? "Today ♡" : daysToMonth === 1 ? "Tomorrow ♡" : `In ${daysToMonth} ${daysToMonth === 1 ? "day" : "days"}`;
+        daysToMonth === 0 ? "Today ♡" : daysToMonth === 1 ? "Tomorrow ♡" : `In ${daysToMonth} days`;
     }
 
     function triggerHomeRefresh() {
@@ -3046,8 +3110,9 @@
       pendingAvatarBase64 = me.photo || "";
       document.getElementById("profileNameInput").value = me.name || "";
       const prev = document.getElementById("modalAvatarPreview");
-      prev.innerHTML = pendingAvatarBase64
-        ? `<img src="${pendingAvatarBase64}" class="w-full h-full object-cover">`
+      const safePendingAvatar = safeImageUrl(pendingAvatarBase64);
+      prev.innerHTML = safePendingAvatar
+        ? `<img src="${safePendingAvatar}" class="w-full h-full object-cover">`
         : escapeHtml((me.name || "?")[0].toUpperCase());
       document.getElementById("profileModal").classList.remove("hidden");
     }
@@ -3058,8 +3123,11 @@
       const file = e.target.files[0];
       if (!file) return;
       pendingAvatarBase64 = await compressImage(file, 400, 0.82);
-      document.getElementById("modalAvatarPreview").innerHTML =
-        `<img src="${pendingAvatarBase64}" class="w-full h-full object-cover">`;
+      const safeAvatar = safeImageUrl(pendingAvatarBase64);
+      document.getElementById("modalAvatarPreview").innerHTML = safeAvatar
+        ? `<img src="${safeAvatar}" class="w-full h-full object-cover">`
+        : escapeHtml((document.getElementById("profileNameInput").value || "?")[0].toUpperCase());
+      e.target.value = "";
     });
 
     document.getElementById("saveProfileBtn").addEventListener("click", async () => {
@@ -3238,11 +3306,11 @@
         ? listForEmoji.filter((id) => id !== currentUser.uid)
         : [...listForEmoji, currentUser.uid];
 
-      await updateDoc(
+      bg(updateDoc(
         doc(db, "rooms", activeRoomCode, collectionName, docId),
         new FieldPath("reactions", emoji),
         nextUids
-      );
+      ));
     }
 
     function openEmojiPicker(collectionName, docId) {
@@ -3298,6 +3366,54 @@
     }
 
     // ==================== CHAT ====================
+    function renderChatReplyPreview() {
+      const box = document.getElementById("chatReplyPreview");
+      const authorEl = document.getElementById("chatReplyAuthor");
+      const snippetEl = document.getElementById("chatReplySnippet");
+      if (!box || !authorEl || !snippetEl) return;
+
+      if (!replyingToMessage) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      authorEl.textContent = `Replying to ${replyingToMessage.senderName || "Partner"}`;
+      snippetEl.textContent = replyingToMessage.isImage ? "📷 Photo" : (replyingToMessage.text || "");
+      box.classList.remove("hidden");
+    }
+
+    document.getElementById("cancelChatReplyBtn")?.addEventListener("click", () => {
+      replyingToMessage = null;
+      renderChatReplyPreview();
+    });
+
+    function buildQuotedReplyHtml(msg) {
+      if (!msg.replyTo) return "";
+      const author = escapeHtml(msg.replyTo.senderName || "Partner");
+      const preview = msg.replyTo.isImage ? "📷 Photo" : escapeHtml(msg.replyTo.text || "");
+      const targetId = escapeHtml(msg.replyTo.id || "");
+      return `
+        <button type="button" data-scroll-to-msg="${targetId}"
+          class="scroll-to-msg-btn max-w-full text-left bg-[var(--bg-elevated)]/90 border-l-2 border-[var(--accent)] rounded-xl px-3 py-1.5 mb-1 hover:opacity-90 transition">
+          <p class="text-[10px] font-semibold accent-text truncate">${author}</p>
+          <p class="text-[11px] text-[var(--text-muted)] truncate">${preview}</p>
+        </button>
+      `;
+    }
+
+    function getMessageAgeMs(msg) {
+      const d = msg?.createdAt?.toDate ? msg.createdAt.toDate() : null;
+      return d ? Math.max(0, Date.now() - d.getTime()) : 0;
+    }
+
+    function canEditMessage(msg) {
+      return Boolean(msg && !msg.image && msg.senderUid === currentUser?.uid && getMessageAgeMs(msg) <= CHAT_EDIT_LIMIT_MS);
+    }
+
+    function canUnsendMessage(msg) {
+      return Boolean(msg && msg.senderUid === currentUser?.uid && getMessageAgeMs(msg) <= CHAT_UNSEND_LIMIT_MS);
+    }
+
     function getLocalCalendarDateKey(date) {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -3360,52 +3476,68 @@
           : "Sending...";
         const editedLabel = msg.edited ? ` · edited` : "";
         const badgesHtml = buildChatReactionBadges(msg);
+        const quoteHtml = buildQuotedReplyHtml(msg);
 
         if (isMe) {
+          const allowEdit = canEditMessage(msg);
+          const allowUnsend = canUnsendMessage(msg);
+          const createdAtMs = messageDate ? messageDate.getTime() : "";
           return `
             ${dayDividerHtml}
-            <div class="flex flex-col items-end group">
+            <div data-msg-id="${msg.id}" class="flex flex-col items-end group transition">
+              ${quoteHtml ? `<div class="max-w-[82%] flex justify-end">${quoteHtml}</div>` : ""}
               <div class="flex items-center gap-1.5 max-w-[86%]">
+                <button type="button" data-reply-msg="${msg.id}" title="Reply"
+                  class="hit-area reply-msg-btn w-6 h-6 rounded-full surface-pill text-[10px] text-[var(--text-muted)] hover:accent-text flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-reply"></i>
+                </button>
                 <button type="button" data-open-msg-picker="${msg.id}" title="React"
                   class="hit-area open-msg-picker-btn w-6 h-6 rounded-full surface-pill text-[10px] text-[var(--text-muted)] hover:accent-text flex items-center justify-center shrink-0">
                   <i class="fa-regular fa-face-smile"></i>
                 </button>
-                ${msg.image
-                  ? `<img src="${msg.image}" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer">`
+                ${safeImageUrl(msg.image)
+                  ? `<img src="${safeImageUrl(msg.image)}" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer">`
                   : `<div class="px-4 py-2.5 rounded-2xl rounded-br-sm accent-bg text-sm font-medium break-words">${escapeHtml(msg.text)}</div>`
                 }
               </div>
               ${badgesHtml}
               <div class="flex items-center gap-0 mt-1 pr-1">
-                ${!msg.image ? `
-                  <button type="button" data-edit-msg="${msg.id}" class="edit-msg-btn p-3 text-sm text-[var(--text-muted)] hover:accent-text" title="Edit message">
+                ${allowEdit ? `
+                  <button type="button" data-edit-msg="${msg.id}" data-msg-created-at="${createdAtMs}" class="edit-msg-btn p-3 text-sm text-[var(--text-muted)] hover:accent-text" title="Edit message">
                     <i class="fa-regular fa-pen-to-square"></i>
                   </button>` : ""}
-                <button type="button" data-del-msg="${msg.id}" class="del-msg-btn p-3 text-sm text-[var(--text-muted)] hover:text-rose-400" title="Delete message">
-                  <i class="fa-regular fa-trash-can"></i>
-                </button>
+                ${allowUnsend ? `
+                  <button type="button" data-del-msg="${msg.id}" data-msg-created-at="${createdAtMs}" class="del-msg-btn p-3 text-sm text-[var(--text-muted)] hover:text-rose-400" title="Delete message">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>` : ""}
                 <span class="text-[10px] text-[var(--text-muted)]">${timeStr}${editedLabel}</span>
               </div>
             </div>
           `;
         } else {
-          const avatarHtml = senderProf.photo
-            ? `<img src="${senderProf.photo}" loading="lazy" decoding="async" class="w-6 h-6 rounded-full object-cover shrink-0 mb-4">`
+          const senderSafePhoto = safeImageUrl(senderProf.photo);
+          const avatarHtml = senderSafePhoto
+            ? `<img src="${senderSafePhoto}" loading="lazy" decoding="async" class="w-6 h-6 rounded-full object-cover shrink-0 mb-4">`
             : `<div class="w-6 h-6 rounded-full surface-pill accent-text text-[10px] font-bold flex items-center justify-center shrink-0 mb-4">${escapeHtml((senderProf.name || "♡")[0].toUpperCase())}</div>`;
 
           return `
             ${dayDividerHtml}
-            <div class="flex items-end gap-2">
+            <div data-msg-id="${msg.id}" class="flex items-end gap-2 transition">
               ${avatarHtml}
               <div class="flex flex-col items-start max-w-[82%]">
+                ${quoteHtml}
                 <div class="flex items-center gap-1.5">
-                  ${msg.image
-                    ? `<img src="${msg.image}" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer">`
+                  ${safeImageUrl(msg.image)
+                    ? `<img src="${safeImageUrl(msg.image)}" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer">`
                     : `<div class="px-4 py-2.5 rounded-2xl rounded-bl-sm surface-card text-[var(--text-main)] text-sm break-words">${escapeHtml(msg.text)}</div>`
                   }
                   <button type="button" data-open-msg-picker="${msg.id}" title="React"
                     class="hit-area open-msg-picker-btn w-6 h-6 rounded-full surface-pill text-[10px] text-[var(--text-muted)] hover:accent-text flex items-center justify-center shrink-0">
                     <i class="fa-regular fa-face-smile"></i>
+                  </button>
+                  <button type="button" data-reply-msg="${msg.id}" title="Reply"
+                    class="hit-area reply-msg-btn w-6 h-6 rounded-full surface-pill text-[10px] text-[var(--text-muted)] hover:accent-text flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-reply"></i>
                   </button>
                 </div>
                 ${badgesHtml}
@@ -3423,6 +3555,37 @@
 
       container.querySelectorAll(".open-msg-picker-btn").forEach((btn) => {
         btn.addEventListener("click", () => openEmojiPicker("messages", btn.dataset.openMsgPicker));
+      });
+
+      container.querySelectorAll(".reply-msg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const msg = messages.find((m) => m.id === btn.dataset.replyMsg);
+          if (!msg) return;
+          const isMe = msg.senderUid === currentUser.uid;
+          const senderName = isMe
+            ? (getMyProfile().name || "You")
+            : (membersMap[msg.senderUid]?.name || "Partner");
+          replyingToMessage = {
+            id: msg.id,
+            senderName,
+            text: msg.text || "",
+            isImage: Boolean(msg.image)
+          };
+          renderChatReplyPreview();
+          document.getElementById("chatInput")?.focus();
+        });
+      });
+
+      container.querySelectorAll(".scroll-to-msg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.scrollToMsg;
+          if (!targetId) return;
+          const targetEl = container.querySelector(`[data-msg-id="${CSS.escape(targetId)}"]`);
+          if (!targetEl) return;
+          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetEl.classList.add("opacity-60");
+          setTimeout(() => targetEl.classList.remove("opacity-60"), 650);
+        });
       });
 
       container.querySelectorAll(".react-msg-btn").forEach((btn) => {
@@ -3448,25 +3611,46 @@
         btn.addEventListener("click", async () => {
           const msg = messages.find((m) => m.id === btn.dataset.editMsg);
           if (!msg || !msg.text) return;
+          if (!canEditMessage(msg)) {
+            btn.remove();
+            await showAlert("Messages can only be edited within 15 minutes of sending.");
+            return;
+          }
           const updatedText = await askText("Edit message", { value: msg.text });
           if (updatedText === null) return;
+          if (!canEditMessage(msg)) {
+            btn.remove();
+            await showAlert("Messages can only be edited within 15 minutes of sending.");
+            return;
+          }
           const clean = updatedText.trim();
           if (!clean) {
             await showAlert("Message can't be empty. Tap the trash icon to delete it instead.");
             return;
           }
           if (clean === msg.text) return;
-          await updateDoc(doc(db, "rooms", activeRoomCode, "messages", msg.id), {
+          bg(updateDoc(doc(db, "rooms", activeRoomCode, "messages", msg.id), {
             text: clean,
             edited: true
-          });
+          }));
         });
       });
 
       container.querySelectorAll(".del-msg-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          const msg = messages.find((m) => m.id === btn.dataset.delMsg);
+          if (!canUnsendMessage(msg)) {
+            btn.remove();
+            await showAlert("Messages can only be unsent within 1 hour of sending.");
+            return;
+          }
           if (!(await askConfirm("Delete this message?", "", { okText: "Delete" }))) return;
-          await deleteDoc(doc(db, "rooms", activeRoomCode, "messages", btn.dataset.delMsg));
+          if (!canUnsendMessage(msg)) {
+            btn.remove();
+            await showAlert("Messages can only be unsent within 1 hour of sending.");
+            return;
+          }
+          bg(deleteDoc(doc(db, "rooms", activeRoomCode, "messages", btn.dataset.delMsg)));
         });
       });
 
@@ -3486,10 +3670,19 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
+      const replyPayload = replyingToMessage ? {
+        id: replyingToMessage.id,
+        senderName: replyingToMessage.senderName,
+        text: replyingToMessage.isImage ? "Photo" : replyingToMessage.text.slice(0, 140),
+        isImage: replyingToMessage.isImage
+      } : null;
+      replyingToMessage = null;
+      renderChatReplyPreview();
       userSentNewChat = true;
       bg(addDoc(collection(db, "rooms", activeRoomCode, "messages"), {
         senderUid: currentUser.uid,
         text,
+        ...(replyPayload ? { replyTo: replyPayload } : {}),
         reactions: {},
         createdAt: serverTimestamp()
       }));
@@ -3499,10 +3692,19 @@
       const file = e.target.files[0];
       if (!file) return;
       const base64 = await compressImage(file, 1360, 0.85);
+      const replyPayload = replyingToMessage ? {
+        id: replyingToMessage.id,
+        senderName: replyingToMessage.senderName,
+        text: replyingToMessage.isImage ? "Photo" : replyingToMessage.text.slice(0, 140),
+        isImage: replyingToMessage.isImage
+      } : null;
+      replyingToMessage = null;
+      renderChatReplyPreview();
       userSentNewChat = true;
       bg(addDoc(collection(db, "rooms", activeRoomCode, "messages"), {
         senderUid: currentUser.uid,
         image: base64,
+        ...(replyPayload ? { replyTo: replyPayload } : {}),
         reactions: {},
         createdAt: serverTimestamp()
       }));
@@ -3563,7 +3765,7 @@
 
       grid.innerHTML = filtered.map((item) => `
         <div class="surface-card overflow-hidden">
-          <img src="${item.url}" loading="lazy" decoding="async" data-view-mem="${item.id}" class="view-mem-btn w-full h-36 object-cover cursor-pointer">
+          <img src="${safeImageUrl(item.url)}" loading="lazy" decoding="async" data-view-mem="${item.id}" class="view-mem-btn w-full h-36 object-cover cursor-pointer">
           <div class="p-2.5">
             <p class="text-xs text-[var(--text-main)] truncate">${escapeHtml(item.caption)}</p>
             <p class="text-[10px] text-[var(--text-muted)] mt-0.5">${escapeHtml(item.album)}</p>
@@ -3584,7 +3786,7 @@
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!(spaceData.albums || []).includes(clean)) {
-        await updateDoc(doc(db, "rooms", activeRoomCode), { albums: arrayUnion(clean) });
+        bg(updateDoc(doc(db, "rooms", activeRoomCode), { albums: arrayUnion(clean) }));
         selectedAlbum = clean;
       }
     });
@@ -3637,7 +3839,7 @@
 
     document.getElementById("unpinNoteBtn").addEventListener("click", async () => {
       if (!activeRoomCode) return;
-      await updateDoc(doc(db, "rooms", activeRoomCode), { pinnedNoteId: "" });
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { pinnedNoteId: "" }));
     });
 
     function renderFeed(posts) {
@@ -3676,8 +3878,9 @@
         const comments = post.comments || [];
         const isPinned = spaceData.pinnedNoteId === post.id;
 
-        const avatarHtml = authorProf.photo
-          ? `<img src="${authorProf.photo}" class="w-7 h-7 rounded-full object-cover shrink-0">`
+        const authorSafePhoto = safeImageUrl(authorProf.photo);
+        const avatarHtml = authorSafePhoto
+          ? `<img src="${authorSafePhoto}" class="w-7 h-7 rounded-full object-cover shrink-0">`
           : `<div class="w-7 h-7 rounded-full surface-pill accent-text flex items-center justify-center font-bold text-xs shrink-0">${escapeHtml((authorProf.name || "?")[0].toUpperCase())}</div>`;
 
         const heartUids = Array.isArray(reactions["♡"]) ? reactions["♡"] : [];
@@ -3758,7 +3961,7 @@
         btn.addEventListener("click", async () => {
           const targetId = btn.dataset.pinPost;
           const nextPinned = spaceData.pinnedNoteId === targetId ? "" : targetId;
-          await updateDoc(doc(db, "rooms", activeRoomCode), { pinnedNoteId: nextPinned });
+          bg(updateDoc(doc(db, "rooms", activeRoomCode), { pinnedNoteId: nextPinned }));
         });
       });
 
@@ -3774,10 +3977,10 @@
             return;
           }
           if (clean === post.content) return;
-          await updateDoc(doc(db, "rooms", activeRoomCode, "posts", post.id), {
+          bg(updateDoc(doc(db, "rooms", activeRoomCode, "posts", post.id), {
             content: clean,
             edited: true
-          });
+          }));
         });
       });
 
@@ -3796,9 +3999,9 @@
           const reply = await askText("Write a reply");
           if (!reply || !reply.trim()) return;
           const me = getMyProfile();
-          await updateDoc(doc(db, "rooms", activeRoomCode, "posts", btn.dataset.comment), {
+          bg(updateDoc(doc(db, "rooms", activeRoomCode, "posts", btn.dataset.comment), {
             comments: arrayUnion({ authorName: me.name || "Love", text: reply.trim() })
-          });
+          }));
         });
       });
 
@@ -3806,9 +4009,9 @@
         btn.addEventListener("click", async () => {
           if (!(await askConfirm("Delete this note?", "", { okText: "Delete" }))) return;
           const delId = btn.dataset.del;
-          await deleteDoc(doc(db, "rooms", activeRoomCode, "posts", delId));
+          bg(deleteDoc(doc(db, "rooms", activeRoomCode, "posts", delId)));
           if (spaceData.pinnedNoteId === delId) {
-            await updateDoc(doc(db, "rooms", activeRoomCode), { pinnedNoteId: "" });
+            bg(updateDoc(doc(db, "rooms", activeRoomCode), { pinnedNoteId: "" }));
           }
         });
       });
@@ -3860,16 +4063,20 @@
       container.querySelectorAll(".toggle-someday-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const targetId = btn.dataset.toggleSomeday;
-          const updated = items.map((it) => it.id === targetId ? { ...it, done: !it.done } : it);
-          await updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: updated });
+          const current = Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : items;
+          const updated = current.map((it) => it.id === targetId ? { ...it, done: !it.done } : it);
+          bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: updated }));
         });
       });
 
       container.querySelectorAll(".del-someday-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const targetId = btn.dataset.delSomeday;
-          const updated = items.filter((it) => it.id !== targetId);
-          bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: updated }));
+          const current = Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : items;
+          const targetItem = current.find((it) => it.id === targetId);
+          if (targetItem) {
+            bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: arrayRemove(targetItem) }));
+          }
         });
       });
     }
@@ -3887,8 +4094,7 @@
         done: false,
         addedBy: currentUser.uid
       };
-      const updated = [newItem, ...(Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : [])];
-      bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: updated }));
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: arrayUnion(newItem) }));
     });
 
     // ==================== MOOD TAB (DESELECT / YOUR CHECK-IN TODAY / SWIPE WEEKS) ====================
@@ -3927,6 +4133,10 @@
 
       const todayKey = getLocalDateKey();
       const myToday = allMoods.find((m) => m.uid === currentUser?.uid && m.dateKey === todayKey);
+      const moodNoteEl = document.getElementById("moodNote");
+      if (moodNoteEl && !moodTouched && document.activeElement !== moodNoteEl) {
+        moodNoteEl.value = myToday?.note || "";
+      }
       const partner = getPartnerProfile();
       const partnerLatest = allMoods.find((m) => m.uid !== currentUser?.uid);
 
@@ -4050,6 +4260,10 @@
       statsEl.textContent = `${loggedCount} of 7 days checked in`;
     }
 
+    document.getElementById("moodNote")?.addEventListener("input", () => {
+      moodTouched = true;
+    });
+
     document.getElementById("saveMoodBtn")?.addEventListener("click", async () => {
       if (!activeRoomCode || !currentUser) return;
       const todayKey = getLocalDateKey();
@@ -4071,7 +4285,6 @@
         note,
         updatedAt: Date.now()
       }));
-      document.getElementById("moodNote").value = "";
     });
 
     document.getElementById("moodPrevWeekBtn")?.addEventListener("click", () => {
@@ -4107,6 +4320,9 @@
     // ==================== VISIBILITY, BACK BUTTON & KEYBOARD ====================
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
+        if (getSavedPin().length === 4 && Date.now() - pinLastUnlockedAt > 60000) {
+          checkAndShowPinLock();
+        }
         maybeAutoRefreshLocation();
       }
     });
@@ -4157,6 +4373,17 @@
       t.style.cssText += "position:absolute;left:50%;top:calc(var(--safe-top) + 64px);transform:translateX(-50%);z-index:70;max-width:85%;";
       document.querySelector(".app-shell").appendChild(t);
       setTimeout(() => t.remove(), 3500);
+    }
+
+    function triggerHaptic(style = "MEDIUM") {
+      try {
+        const haptics = window.Capacitor?.Plugins?.Haptics;
+        if (haptics?.impact) {
+          Promise.resolve(haptics.impact({ style })).catch(() => navigator.vibrate?.(30));
+          return;
+        }
+      } catch (_) {}
+      navigator.vibrate?.(30);
     }
 
     let lastListenErrAt = 0;
@@ -4215,7 +4442,7 @@
         message: "Pick the day you'll see each other. Clear the date to remove it."
       });
       if (val === null) return;
-      await updateDoc(doc(db, "rooms", activeRoomCode), { nextMeetup: val });
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { nextMeetup: val }));
     });
 
     let lastPingAt = 0;
@@ -4232,7 +4459,7 @@
         return;
       }
       lastPingAt = Date.now();
-      navigator.vibrate?.(30);
+      triggerHaptic("MEDIUM");
       try {
         await addDoc(collection(db, "rooms", activeRoomCode, "pings"), {
           senderUid: currentUser.uid,
@@ -4349,7 +4576,19 @@
       if (partner?.location) document.getElementById("partnerLocTimeText").textContent = formatTimeAgo(partner.location.updatedAt);
     }
 
-    setInterval(() => { renderLocalTimes(); renderMeetup(); renderStatusLines(); refreshLocationAgeLabels(); }, 15000);
+    function refreshChatActionLimits() {
+      const now = Date.now();
+      document.querySelectorAll("#chatMessagesContainer .edit-msg-btn[data-msg-created-at]").forEach((btn) => {
+        const ts = Number(btn.dataset.msgCreatedAt);
+        if (ts && now - ts > CHAT_EDIT_LIMIT_MS) btn.remove();
+      });
+      document.querySelectorAll("#chatMessagesContainer .del-msg-btn[data-msg-created-at]").forEach((btn) => {
+        const ts = Number(btn.dataset.msgCreatedAt);
+        if (ts && now - ts > CHAT_UNSEND_LIMIT_MS) btn.remove();
+      });
+    }
+
+    setInterval(() => { renderLocalTimes(); renderMeetup(); renderStatusLines(); refreshLocationAgeLabels(); refreshChatActionLimits(); }, 15000);
   </script>
 </body>
 </html>
