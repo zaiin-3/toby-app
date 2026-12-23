@@ -250,6 +250,24 @@
       box-shadow: 0 8px 22px var(--accent-soft);
     }
     .heart-btn:active { transform: scale(0.98); }
+
+    @keyframes floatHeartUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(1.12); }
+    }
+    .float-plus-one {
+      position: absolute;
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-contrast);
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      animation: floatHeartUp 0.75s ease-out forwards;
+      z-index: 40;
+    }
   </style>
 </head>
 <body>
@@ -516,22 +534,22 @@
               </div>
             </div>
 
-            <!-- Daily Rhythm Check-In Row (24-Hour Countdown) -->
+            <!-- Daily Rhythm Check-In Row -->
             <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border-soft)]">
               <button type="button" id="openMyStatusBtn" class="surface-pill rounded-xl px-2.5 py-2 text-left flex items-center justify-between gap-1.5 hover:border-[var(--accent)]/50 transition" title="Update your daily rhythm vibe">
                 <div class="min-w-0">
                   <p id="myStatusOwnerLabel" class="text-[10px] text-[var(--text-muted)] truncate">Your rhythm</p>
-                  <p id="myStatusText" class="text-xs font-medium text-[var(--text-main)] truncate mt-0.5">💭 Set rhythm...</p>
+                  <p id="myStatusText" class="text-xs font-medium text-[var(--text-main)] break-words leading-snug mt-0.5">💭 Set rhythm...</p>
                   <p id="myStatusTime" class="text-[10px] accent-text/90 truncate">—</p>
                 </div>
                 <i class="fa-solid fa-chevron-down text-[9px] text-[var(--text-muted)] shrink-0"></i>
               </button>
 
-              <div class="surface-pill rounded-xl px-2.5 py-2 text-left min-w-0">
+              <button type="button" id="openPartnerStatusBtn" class="surface-pill rounded-xl px-2.5 py-2 text-left min-w-0 hover:border-[var(--accent)]/50 transition" title="View partner's rhythm">
                 <p id="partnerStatusOwnerLabel" class="text-[10px] text-[var(--text-muted)] truncate">Partner's rhythm</p>
-                <p id="partnerStatusText" class="text-xs font-medium text-[var(--text-main)] truncate mt-0.5">♡ Quietly here</p>
+                <p id="partnerStatusText" class="text-xs font-medium text-[var(--text-main)] break-words leading-snug mt-0.5">♡ Quietly here</p>
                 <p id="partnerStatusTime" class="text-[10px] accent-text/90 truncate">—</p>
-              </div>
+              </button>
             </div>
           </div>
 
@@ -589,10 +607,13 @@
           </div>
 
           <!-- Thinking of you -->
-          <button type="button" id="thinkingOfYouBtn" class="heart-btn w-full p-4 flex items-center justify-center gap-2.5 transition">
-            <i class="fa-solid fa-heart text-lg"></i>
-            <span id="thinkingOfYouLabel" class="text-sm font-bold">Thinking of you</span>
-          </button>
+          <div id="thinkingOfYouWrap" class="relative space-y-1.5">
+            <button type="button" id="thinkingOfYouBtn" class="heart-btn w-full p-4 flex items-center justify-center gap-2.5 transition">
+              <i class="fa-solid fa-heart text-lg"></i>
+              <span id="thinkingOfYouLabel" class="text-sm font-bold">Thinking of you</span>
+            </button>
+            <p id="thinkingCountersText" class="text-[11px] text-[var(--text-muted)] text-center">Today: 0 · All-time: 0</p>
+          </div>
 
           <!-- Next meetup -->
           <button type="button" id="meetupCard" class="surface-card w-full p-4 flex items-center justify-between gap-3 text-left">
@@ -788,8 +809,8 @@
             </div>
 
             <div class="surface-card p-4 space-y-3">
-              <textarea id="feedInput" rows="2" placeholder="Leave a note for each other..."
-                class="w-full bg-transparent text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] resize-none focus:outline-none"></textarea>
+              <textarea id="feedInput" rows="2" style="max-height: 180px;" placeholder="Leave a note for each other..."
+                class="w-full bg-transparent text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] resize-none overflow-y-auto focus:outline-none"></textarea>
               <div class="flex items-center justify-between pt-2 border-t border-[var(--border-soft)]">
                 <span class="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5">
                   <i class="fa-solid fa-lock text-[10px] accent-text"></i> Only the two of you can see this
@@ -904,11 +925,14 @@
       </nav>
     </div>
 
-    <!-- ==================== FULL-SCREEN PHOTO VIEWER + SAVE + DELETE MODAL ==================== -->
+    <!-- ==================== FULL-SCREEN PHOTO VIEWER + SAVE + EDIT + REACT + DELETE MODAL ==================== -->
     <div id="photoViewerModal" class="hidden absolute inset-0 bg-black/95 z-[55] flex flex-col justify-between p-4">
       <div class="flex items-center justify-between pt-1 gap-2">
-        <p id="photoViewerCaption" class="text-xs text-white/85 truncate flex-1 min-w-0">Photo</p>
+        <p id="photoViewerCaption" class="text-xs text-white/85 break-words flex-1 min-w-0">Photo</p>
         <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="editViewerCaptionBtn" class="hidden w-8 h-8 rounded-full bg-white/15 text-white hover:bg-white/25 flex items-center justify-center transition" title="Edit caption">
+            <i class="fa-regular fa-pen-to-square text-xs"></i>
+          </button>
           <button type="button" id="deleteViewerPhotoBtn" class="hidden w-8 h-8 rounded-full bg-rose-500/20 text-rose-300 hover:bg-rose-500/35 flex items-center justify-center transition" title="Delete photo">
             <i class="fa-regular fa-trash-can text-xs"></i>
           </button>
@@ -926,11 +950,14 @@
         <img id="photoViewerImg" src="" class="max-w-full max-h-full object-contain rounded-xl" alt="Full screen">
       </div>
 
-      <p class="text-center text-[11px] text-white/50 pb-1">Tap Save to download photo</p>
+      <div class="space-y-2 pb-1">
+        <div id="photoViewerReactionsBar" class="hidden flex items-center justify-center gap-1.5 flex-wrap"></div>
+        <p class="text-center text-[11px] text-white/50">Tap Save to download photo</p>
+      </div>
     </div>
 
-    <!-- ==================== EMOJI REACTION PICKER MODAL (FOR CHAT & NOTES) ==================== -->
-    <div id="emojiPickerModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-5">
+    <!-- ==================== EMOJI REACTION PICKER MODAL (FOR CHAT, GALLERY & NOTES) ==================== -->
+    <div id="emojiPickerModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-[65] flex items-center justify-center p-5">
       <div class="surface-card w-full max-w-xs p-4 space-y-3">
         <div class="flex items-center justify-between">
           <p class="text-xs font-semibold text-[var(--text-main)]">Add Reaction</p>
@@ -1113,24 +1140,6 @@
           </div>
         </div>
 
-        <!-- Personal Data Export (TXT & JSON) -->
-        <div class="surface-pill rounded-2xl p-3 space-y-2">
-          <div>
-            <p class="text-xs font-semibold text-[var(--text-main)]">Personal Space Backup</p>
-            <p class="text-[11px] text-[var(--text-muted)]">Download your notes, chat & someday list</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="exportTxtBtn" class="py-2 px-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-soft)] text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent)] transition flex items-center justify-center gap-1.5">
-              <i class="fa-regular fa-file-lines text-[11px] accent-text"></i>
-              <span>Export TXT</span>
-            </button>
-            <button type="button" id="exportJsonBtn" class="py-2 px-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-soft)] text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent)] transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-code text-[11px] accent-text"></i>
-              <span>Export JSON</span>
-            </button>
-          </div>
-        </div>
-
         <button id="saveSettingsBtn" class="w-full py-2.5 rounded-xl accent-bg font-semibold text-sm hover:opacity-90 transition">
           Save Changes
         </button>
@@ -1186,6 +1195,7 @@
     const APP_VERSION_NAME = "1.3";
     const CHAT_EDIT_LIMIT_MS = 15 * 60 * 1000;
     const CHAT_UNSEND_LIMIT_MS = 60 * 60 * 1000;
+    const SOMEDAY_DELETE_LIMIT_MS = 24 * 60 * 60 * 1000;
     const DEFAULT_MY_STATUS = "💭 Set rhythm...";
     const DEFAULT_PARTNER_STATUS = "♡ Quietly here";
 
@@ -1429,7 +1439,50 @@
 
     checkAndShowPinLock();
 
-    // ==================== FULL-SCREEN PHOTO VIEWER + SAVE + DELETE ====================
+    // ==================== FULL-SCREEN PHOTO VIEWER + SAVE + EDIT + REACT + DELETE ====================
+    function renderPhotoViewerReactions(memoryItem) {
+      const bar = document.getElementById("photoViewerReactionsBar");
+      if (!bar) return;
+      if (!memoryItem || !memoryItem.id) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      const reactions = memoryItem.reactions || {};
+      const activePills = Object.entries(reactions)
+        .filter(([, uids]) => Array.isArray(uids) && uids.length > 0)
+        .map(([emoji, uids]) => {
+          const active = uids.includes(currentUser?.uid);
+          return `
+            <button type="button" data-react-mem="${memoryItem.id}" data-emoji="${escapeHtml(emoji)}"
+              class="react-mem-btn flex items-center gap-1 px-2.5 py-1 rounded-full text-xs transition ${active ? "border border-[var(--accent)] bg-[var(--accent)]/25 text-white font-semibold" : "bg-white/15 text-white/90 hover:bg-white/25"}">
+              <span>${escapeHtml(emoji)}</span>
+              ${uids.length > 1 ? `<span class="text-[11px]">${uids.length}</span>` : ""}
+            </button>
+          `;
+        }).join("");
+
+      bar.innerHTML = `
+        ${activePills}
+        <button type="button" id="openViewerEmojiBtn"
+          class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-white/85 hover:bg-white/25 text-xs transition" title="React to photo">
+          <i class="fa-regular fa-face-smile"></i>
+          <span class="text-[11px] font-semibold">+</span>
+        </button>
+      `;
+      bar.classList.remove("hidden");
+
+      bar.querySelectorAll(".react-mem-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleTargetReaction("memories", btn.dataset.reactMem, btn.dataset.emoji);
+        });
+      });
+      document.getElementById("openViewerEmojiBtn")?.addEventListener("click", () => {
+        openEmojiPicker("memories", memoryItem.id);
+      });
+    }
+
     function openPhotoViewer(dataUrl, caption = "Toby Photo", memoryItem = null) {
       if (!dataUrl) return;
       activeViewerDataUrl = dataUrl;
@@ -1438,12 +1491,10 @@
       document.getElementById("photoViewerCaption").textContent = caption || "Toby Photo";
       document.getElementById("saveViewerPhotoLabel").textContent = "Save";
 
-      const delBtn = document.getElementById("deleteViewerPhotoBtn");
-      if (memoryItem && memoryItem.id && (!memoryItem.uploadedBy || memoryItem.uploadedBy === currentUser?.uid)) {
-        delBtn.classList.remove("hidden");
-      } else {
-        delBtn.classList.add("hidden");
-      }
+      const isOwner = Boolean(memoryItem && memoryItem.id && (!memoryItem.uploadedBy || memoryItem.uploadedBy === currentUser?.uid));
+      document.getElementById("editViewerCaptionBtn")?.classList.toggle("hidden", !isOwner);
+      document.getElementById("deleteViewerPhotoBtn")?.classList.toggle("hidden", !isOwner);
+      renderPhotoViewerReactions(memoryItem);
 
       document.getElementById("photoViewerModal").classList.remove("hidden");
     }
@@ -1452,6 +1503,19 @@
       document.getElementById("photoViewerModal").classList.add("hidden");
       activeViewerDataUrl = "";
       activeViewerMemory = null;
+    });
+
+    document.getElementById("editViewerCaptionBtn").addEventListener("click", async () => {
+      if (!activeViewerMemory?.id || !activeRoomCode) return;
+      const updated = await askText("Edit caption", { value: activeViewerMemory.caption || "", placeholder: "Captured moment" });
+      if (updated === null) return;
+      const clean = updated.trim() || "Captured moment";
+      activeViewerMemory.caption = clean;
+      document.getElementById("photoViewerCaption").textContent = clean;
+      const localItem = allMemories.find((m) => m.id === activeViewerMemory.id);
+      if (localItem) localItem.caption = clean;
+      renderMemories();
+      bg(updateDoc(doc(db, "rooms", activeRoomCode, "memories", activeViewerMemory.id), { caption: clean }));
     });
 
     document.getElementById("deleteViewerPhotoBtn").addEventListener("click", async () => {
@@ -2008,6 +2072,11 @@
       lastRoomTheme = "";
       lastMapCoordsKey = "";
       replyingToMessage = null;
+      pendingPingCount = 0;
+      if (pingFlushTimer) {
+        clearTimeout(pingFlushTimer);
+        pingFlushTimer = null;
+      }
       renderChatReplyPreview();
       document.getElementById("chatMessagesContainer").innerHTML = "";
       document.getElementById("albumFilterBar").innerHTML = "";
@@ -2298,6 +2367,7 @@
           renderSomedayList();
           renderFeed(allPosts);
           renderMeetup();
+          renderThinkingCounters();
         }
       }, onListenErr("room")));
 
@@ -2353,6 +2423,14 @@
           markSyncedNow();
           renderMemories();
           renderNotifications();
+          if (activeViewerMemory?.id && !document.getElementById("photoViewerModal").classList.contains("hidden")) {
+            const latestMem = allMemories.find((m) => m.id === activeViewerMemory.id);
+            if (latestMem) {
+              activeViewerMemory = latestMem;
+              document.getElementById("photoViewerCaption").textContent = latestMem.caption || "Toby Photo";
+              renderPhotoViewerReactions(latestMem);
+            }
+          }
         }, onListenErr("memories"));
       };
       loadOlderMemories = () => {
@@ -2479,6 +2557,13 @@
     });
 
     document.getElementById("clearMyStatusBtn").addEventListener("click", clearMyStatus);
+
+    document.getElementById("openPartnerStatusBtn").addEventListener("click", async () => {
+      const partner = getPartnerProfile();
+      const partnerActive = getActiveStatus(partner);
+      const name = partner?.name || "Partner";
+      await showAlert(partnerActive || "No active rhythm right now.", `${name}'s rhythm`);
+    });
 
     document.getElementById("customStatusForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2616,18 +2701,33 @@
         if (!currentUser || p.senderUid === currentUser.uid) return;
         const name = membersMap[p.senderUid]?.name || "Partner";
         const ts = p.createdAt?.toDate ? p.createdAt.toDate().getTime() : Date.now();
+        const pingCount = Math.max(1, Number(p.count) || 1);
         items.push({
           id: `ping_${p.id}`,
           category: "pings",
+          senderUid: p.senderUid,
+          senderName: name,
+          pingCount,
           targetTab: "home",
           icon: "fa-solid fa-heart",
-          title: `${name} is thinking of you`,
+          title: pingCount > 1 ? `${name} is thinking of you (×${pingCount})` : `${name} is thinking of you`,
           detail: "Sent you a heart ♡",
           ts
         });
       });
 
-      return items.sort((a, b) => b.ts - a.ts);
+      const sorted = items.sort((a, b) => b.ts - a.ts);
+      const grouped = [];
+      for (const item of sorted) {
+        const prev = grouped[grouped.length - 1];
+        if (item.category === "pings" && prev && prev.category === "pings" && prev.senderUid === item.senderUid) {
+          prev.pingCount += item.pingCount;
+          prev.title = `${prev.senderName} is thinking of you (×${prev.pingCount})`;
+          continue;
+        }
+        grouped.push(item);
+      }
+      return grouped;
     }
 
     function renderNotifications() {
@@ -2670,7 +2770,7 @@
                 <p class="text-xs font-semibold text-[var(--text-main)] truncate">${escapeHtml(item.title)}</p>
                 ${isUnread ? `<span class="w-2 h-2 rounded-full accent-bg shrink-0"></span>` : ""}
               </div>
-              <p class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">${escapeHtml(item.detail)}</p>
+              <p class="text-[11px] text-[var(--text-muted)] break-words mt-0.5">${escapeHtml(item.detail)}</p>
               <p class="text-[10px] text-[var(--text-muted)]/75 mt-1">${formatTimeAgo(item.ts)}</p>
             </div>
           </button>
@@ -3216,91 +3316,6 @@
       document.getElementById("settingsModal").classList.add("hidden");
     });
 
-    function triggerFileDownload(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-    }
-
-    function buildSpaceBackupPayload() {
-      const me = getMyProfile();
-      const partner = getPartnerProfile();
-      return {
-        exportedAt: new Date().toISOString(),
-        roomCode: activeRoomCode || "",
-        startDate: spaceData.startDate || "",
-        members: {
-          you: { name: me.name || "", status: me.status || "" },
-          partner: partner ? { name: partner.name || "", status: partner.status || "" } : null
-        },
-        pinnedNoteId: spaceData.pinnedNoteId || "",
-        whispers: Array.isArray(spaceData.whispers) ? spaceData.whispers : [],
-        somedayItems: Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : [],
-        notes: allPosts.map((p) => ({
-          id: p.id,
-          author: p.authorUid === currentUser?.uid ? (me.name || "You") : (membersMap[p.authorUid]?.name || "Partner"),
-          content: p.content || "",
-          createdAt: p.createdAt?.toDate ? p.createdAt.toDate().toISOString() : null,
-          comments: Array.isArray(p.comments) ? p.comments : []
-        })),
-        messages: allMessages.map((m) => ({
-          id: m.id,
-          sender: m.senderUid === currentUser?.uid ? (me.name || "You") : (membersMap[m.senderUid]?.name || "Partner"),
-          text: m.text || (m.image ? "[Photo]" : ""),
-          edited: Boolean(m.edited),
-          createdAt: m.createdAt?.toDate ? m.createdAt.toDate().toISOString() : null
-        }))
-      };
-    }
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const payload = buildSpaceBackupPayload();
-      const stamp = new Date().toISOString().slice(0, 10);
-      triggerFileDownload(
-        JSON.stringify(payload, null, 2),
-        `Toby_${activeRoomCode || "Backup"}_${stamp}.json`,
-        "application/json;charset=utf-8"
-      );
-    });
-
-    document.getElementById("exportTxtBtn").addEventListener("click", () => {
-      const data = buildSpaceBackupPayload();
-      const stamp = new Date().toISOString().slice(0, 10);
-      const lines = [
-        `TOBY SPACE BACKUP (${data.roomCode || "No Room"})`,
-        `Exported: ${data.exportedAt}`,
-        `Start Date: ${data.startDate || "Not set"}`,
-        `Members: ${data.members.you.name || "You"} & ${data.members.partner?.name || "Partner"}`,
-        "",
-        "=== SHARED NOTES ===",
-        ...(data.notes.length
-          ? data.notes.map((n) => `[${n.createdAt || ""}] ${n.author}: ${n.content}`)
-          : ["(No notes)"]),
-        "",
-        "=== SOMEDAY LIST ===",
-        ...(data.somedayItems.length
-          ? data.somedayItems.map((s) => `${s.done ? "[x]" : "[ ]"} ${s.text}`)
-          : ["(No items)"]),
-        "",
-        "=== CHAT MESSAGES ===",
-        ...(data.messages.length
-          ? data.messages.map((m) => `[${m.createdAt || ""}] ${m.sender}${m.edited ? " (edited)" : ""}: ${m.text}`)
-          : ["(No messages)"])
-      ];
-
-      triggerFileDownload(
-        lines.join("\n"),
-        `Toby_${activeRoomCode || "Backup"}_${stamp}.txt`,
-        "text/plain;charset=utf-8"
-      );
-    });
-
     // ==================== BOTTOM ICON NAVIGATION ====================
     function switchTab(tabName) {
       activeTab = tabName;
@@ -3351,17 +3366,53 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    // ==================== SHARED EMOJI REACTION ENGINE (CHAT + NOTES) ====================
-    async function toggleTargetReaction(collectionName, docId, emoji) {
-      const sourceList = collectionName === "messages" ? allMessages : allPosts;
+    // ==================== SHARED EMOJI REACTION ENGINE (CHAT, GALLERY & NOTES) ====================
+    async function toggleTargetReaction(collectionName, docId, emoji, commentIndex = null) {
+      if (!emoji || !activeRoomCode || !currentUser) return;
+
+      if (collectionName === "posts" && commentIndex !== null && commentIndex !== undefined) {
+        const post = allPosts.find((x) => x.id === docId);
+        if (!post || !Array.isArray(post.comments) || !post.comments[commentIndex]) return;
+        const nextComments = post.comments.map((c, idx) => {
+          if (idx !== commentIndex) return c;
+          const curReactions = c.reactions || {};
+          const listForEmoji = Array.isArray(curReactions[emoji]) ? [...curReactions[emoji]] : [];
+          const nextUids = listForEmoji.includes(currentUser.uid)
+            ? listForEmoji.filter((id) => id !== currentUser.uid)
+            : [...listForEmoji, currentUser.uid];
+          return {
+            ...c,
+            reactions: {
+              ...curReactions,
+              [emoji]: nextUids
+            }
+          };
+        });
+        bg(updateDoc(doc(db, "rooms", activeRoomCode, "posts", docId), { comments: nextComments }));
+        return;
+      }
+
+      const sourceList = collectionName === "messages"
+        ? allMessages
+        : collectionName === "memories"
+          ? allMemories
+          : allPosts;
       const item = sourceList.find((x) => x.id === docId);
-      if (!item || !emoji) return;
+      if (!item) return;
 
       const currentReactions = item.reactions || {};
       const listForEmoji = Array.isArray(currentReactions[emoji]) ? [...currentReactions[emoji]] : [];
       const nextUids = listForEmoji.includes(currentUser.uid)
         ? listForEmoji.filter((id) => id !== currentUser.uid)
         : [...listForEmoji, currentUser.uid];
+
+      if (collectionName === "memories") {
+        item.reactions = { ...currentReactions, [emoji]: nextUids };
+        if (activeViewerMemory?.id === docId) {
+          activeViewerMemory = item;
+          renderPhotoViewerReactions(item);
+        }
+      }
 
       bg(updateDoc(
         doc(db, "rooms", activeRoomCode, collectionName, docId),
@@ -3370,8 +3421,8 @@
       ));
     }
 
-    function openEmojiPicker(collectionName, docId) {
-      activeReactionTarget = { collection: collectionName, id: docId };
+    function openEmojiPicker(collectionName, docId, commentIndex = null) {
+      activeReactionTarget = { collection: collectionName, id: docId, commentIndex };
       const grid = document.getElementById("emojiPickerGrid");
       grid.innerHTML = PICKER_EMOJIS.map((emoji) => `
         <button type="button" data-pick-emoji="${emoji}"
@@ -3385,7 +3436,12 @@
           const chosen = btn.dataset.pickEmoji;
           document.getElementById("emojiPickerModal").classList.add("hidden");
           if (activeReactionTarget) {
-            await toggleTargetReaction(activeReactionTarget.collection, activeReactionTarget.id, chosen);
+            await toggleTargetReaction(
+              activeReactionTarget.collection,
+              activeReactionTarget.id,
+              chosen,
+              activeReactionTarget.commentIndex
+            );
           }
         });
       });
@@ -3399,20 +3455,25 @@
       const val = document.getElementById("customEmojiInput").value.trim();
       if (!val || !activeReactionTarget) return;
       document.getElementById("emojiPickerModal").classList.add("hidden");
-      await toggleTargetReaction(activeReactionTarget.collection, activeReactionTarget.id, val);
+      await toggleTargetReaction(
+        activeReactionTarget.collection,
+        activeReactionTarget.id,
+        val,
+        activeReactionTarget.commentIndex
+      );
     });
 
-    function buildChatReactionBadges(msg) {
+    function buildChatReactionBadges(msg, isMe = false) {
       const reactions = msg.reactions || {};
       const entries = Object.entries(reactions).filter(([, uids]) => Array.isArray(uids) && uids.length > 0);
       if (entries.length === 0) return "";
       return `
-        <div class="flex items-center gap-1 flex-wrap mt-1">
+        <div class="relative z-10 -mt-2 flex items-center gap-1 flex-wrap ${isMe ? "justify-end mr-2" : "ml-2"}">
           ${entries.map(([emoji, uids]) => {
             const active = uids.includes(currentUser.uid);
             return `
               <button type="button" data-react-msg="${msg.id}" data-emoji="${escapeHtml(emoji)}"
-                class="react-msg-btn flex items-center gap-0.5 px-2 py-0.5 rounded-full surface-pill text-[11px] ${active ? "border border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-main)]"}">
+                class="react-msg-btn flex items-center gap-0.5 px-2 py-0.5 rounded-full surface-pill border-2 border-[var(--bg-base)] shadow-sm text-[11px] ${active ? "ring-1 ring-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-main)]"}">
                 <span>${escapeHtml(emoji)}</span>
                 ${uids.length > 1 ? `<span class="text-[10px]">${uids.length}</span>` : ""}
               </button>
@@ -3532,7 +3593,7 @@
           ? messageDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
           : "Sending...";
         const editedLabel = msg.edited ? ` · edited` : "";
-        const badgesHtml = buildChatReactionBadges(msg);
+        const badgesHtml = buildChatReactionBadges(msg, isMe);
         const quoteHtml = buildQuotedReplyHtml(msg);
 
         if (isMe) {
@@ -3824,7 +3885,7 @@
         <div class="surface-card overflow-hidden">
           <img src="${safeImageUrl(item.url)}" loading="lazy" decoding="async" data-view-mem="${item.id}" class="view-mem-btn w-full h-36 object-cover cursor-pointer">
           <div class="p-2.5">
-            <p class="text-xs text-[var(--text-main)] truncate">${escapeHtml(item.caption)}</p>
+            <p class="text-xs text-[var(--text-main)] break-words leading-snug">${escapeHtml(item.caption)}</p>
             <p class="text-[10px] text-[var(--text-muted)] mt-0.5">${escapeHtml(item.album)}</p>
           </div>
         </div>
@@ -4006,8 +4067,34 @@
             </div>
 
             ${comments.length > 0 ? `
-              <div class="bg-[var(--bg-elevated)] rounded-xl p-2.5 space-y-1">
-                ${comments.map((c) => `<p class="text-[11px] text-[var(--text-muted)]"><span class="accent-text font-medium">${escapeHtml(c.authorName)}:</span> ${escapeHtml(c.text)}</p>`).join("")}
+              <div class="bg-[var(--bg-elevated)] rounded-xl p-2.5 space-y-2">
+                ${comments.map((c, idx) => {
+                  const cReactions = c.reactions || {};
+                  const cPills = Object.entries(cReactions)
+                    .filter(([, uids]) => Array.isArray(uids) && uids.length > 0)
+                    .map(([emoji, uids]) => {
+                      const active = uids.includes(currentUser.uid);
+                      return `
+                        <button type="button" data-react-comment-post="${post.id}" data-comment-idx="${idx}" data-emoji="${escapeHtml(emoji)}"
+                          class="react-comment-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full surface-pill text-[10px] transition ${active ? "border border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-main)]"}">
+                          <span>${escapeHtml(emoji)}</span>
+                          ${uids.length > 1 ? `<span>${uids.length}</span>` : ""}
+                        </button>
+                      `;
+                    }).join("");
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <p class="text-[11px] text-[var(--text-muted)] break-words flex-1 min-w-0"><span class="accent-text font-medium">${escapeHtml(c.authorName)}:</span> ${escapeHtml(c.text)}</p>
+                        <button type="button" data-open-comment-picker="${post.id}" data-comment-idx="${idx}" title="React to reply"
+                          class="open-comment-picker-btn w-5 h-5 rounded-full surface-pill text-[9px] text-[var(--text-muted)] hover:accent-text flex items-center justify-center shrink-0">
+                          <i class="fa-regular fa-face-smile"></i>
+                        </button>
+                      </div>
+                      ${cPills ? `<div class="flex items-center gap-1 flex-wrap">${cPills}</div>` : ""}
+                    </div>
+                  `;
+                }).join("")}
               </div>
             ` : ""}
           </div>
@@ -4051,6 +4138,16 @@
         btn.addEventListener("click", () => openEmojiPicker("posts", btn.dataset.openPicker));
       });
 
+      list.querySelectorAll(".open-comment-picker-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openEmojiPicker("posts", btn.dataset.openCommentPicker, Number(btn.dataset.commentIdx)));
+      });
+
+      list.querySelectorAll(".react-comment-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await toggleTargetReaction("posts", btn.dataset.reactCommentPost, btn.dataset.emoji, Number(btn.dataset.commentIdx));
+        });
+      });
+
       list.querySelectorAll(".comment-post-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const reply = await askText("Write a reply");
@@ -4074,11 +4171,21 @@
       });
     }
 
+    function autoResizeFeedInput() {
+      const el = document.getElementById("feedInput");
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 180) + "px";
+    }
+
+    document.getElementById("feedInput")?.addEventListener("input", autoResizeFeedInput);
+
     document.getElementById("createPostBtn").addEventListener("click", async () => {
       const input = document.getElementById("feedInput");
       const content = input.value.trim();
       if (!content) return;
       input.value = "";
+      input.style.height = "";
       bg(addDoc(collection(db, "rooms", activeRoomCode, "posts"), {
         authorUid: currentUser.uid,
         content,
@@ -4103,19 +4210,31 @@
         return;
       }
 
-      container.innerHTML = items.map((item) => `
-        <div class="surface-card p-3 flex items-center justify-between gap-2.5">
-          <button type="button" data-toggle-someday="${item.id}" class="toggle-someday-btn flex items-center gap-2.5 text-left flex-1 min-w-0">
-            <span class="w-5 h-5 rounded-full flex items-center justify-center border ${item.done ? "accent-bg border-transparent" : "border-[var(--text-muted)]"} shrink-0">
-              ${item.done ? `<i class="fa-solid fa-check text-[9px]"></i>` : ""}
-            </span>
-            <span class="text-xs break-words ${item.done ? "line-through text-[var(--text-muted)]" : "text-[var(--text-main)]"}">${escapeHtml(item.text)}</span>
-          </button>
-          <button type="button" data-del-someday="${item.id}" class="del-someday-btn p-2.5 text-[var(--text-muted)] hover:text-rose-400 text-xs shrink-0">
-            <i class="fa-regular fa-trash-can"></i>
-          </button>
-        </div>
-      `).join("");
+      const nowMs = Date.now();
+      container.innerHTML = items.map((item) => {
+        const createdMs = Number(item.createdAt) || 0;
+        const dateLabel = createdMs > 0
+          ? new Date(createdMs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+          : "";
+        const canDelete = Boolean(createdMs > 0 && (nowMs - createdMs) <= SOMEDAY_DELETE_LIMIT_MS);
+        return `
+          <div class="surface-card p-3 flex items-center justify-between gap-2.5">
+            <button type="button" data-toggle-someday="${item.id}" class="toggle-someday-btn flex items-start gap-2.5 text-left flex-1 min-w-0">
+              <span class="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center border ${item.done ? "accent-bg border-transparent" : "border-[var(--text-muted)]"} shrink-0">
+                ${item.done ? `<i class="fa-solid fa-check text-[9px]"></i>` : ""}
+              </span>
+              <div class="min-w-0 flex-1">
+                <span class="block text-xs break-words ${item.done ? "line-through text-[var(--text-muted)]" : "text-[var(--text-main)]"}">${escapeHtml(item.text)}</span>
+                ${dateLabel ? `<span class="block text-[10px] text-[var(--text-muted)] mt-0.5">${dateLabel}</span>` : ""}
+              </div>
+            </button>
+            ${canDelete ? `
+              <button type="button" data-del-someday="${item.id}" class="del-someday-btn p-2.5 text-[var(--text-muted)] hover:text-rose-400 text-xs shrink-0">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>` : ""}
+          </div>
+        `;
+      }).join("");
 
       container.querySelectorAll(".toggle-someday-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -4131,9 +4250,14 @@
           const targetId = btn.dataset.delSomeday;
           const current = Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : items;
           const targetItem = current.find((it) => it.id === targetId);
-          if (targetItem) {
-            bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: arrayRemove(targetItem) }));
+          if (!targetItem) return;
+          const createdMs = Number(targetItem.createdAt) || 0;
+          if (!createdMs || (Date.now() - createdMs) > SOMEDAY_DELETE_LIMIT_MS) {
+            btn.remove();
+            await showAlert("Someday items can only be deleted within 24 hours.");
+            return;
           }
+          bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: arrayRemove(targetItem) }));
         });
       });
     }
@@ -4149,7 +4273,8 @@
         id: `sd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         text,
         done: false,
-        addedBy: currentUser.uid
+        addedBy: currentUser.uid,
+        createdAt: Date.now()
       };
       bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: arrayUnion(newItem) }));
     });
@@ -4376,7 +4501,9 @@
 
     // ==================== VISIBILITY, BACK BUTTON & KEYBOARD ====================
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === "hidden") {
+        flushPendingPings();
+      } else if (document.visibilityState === "visible") {
         if (getSavedPin().length === 4 && Date.now() - pinLastUnlockedAt > 60000) {
           checkAndShowPinLock();
         }
@@ -4502,33 +4629,92 @@
       bg(updateDoc(doc(db, "rooms", activeRoomCode), { nextMeetup: val }));
     });
 
-    let lastPingAt = 0;
+    let pendingPingCount = 0;
+    let pingFlushTimer = null;
+
+    function getThinkingCounters() {
+      const todayKey = getLocalDateKey();
+      const baseTotal = Number(spaceData.pingTotalCount) || 0;
+      const baseToday = spaceData.pingDayKey === todayKey ? (Number(spaceData.pingDayCount) || 0) : 0;
+      return {
+        todayKey,
+        todayCount: baseToday + pendingPingCount,
+        totalCount: baseTotal + pendingPingCount
+      };
+    }
+
+    function renderThinkingCounters() {
+      const el = document.getElementById("thinkingCountersText");
+      if (!el) return;
+      const { todayCount, totalCount } = getThinkingCounters();
+      el.textContent = `Today: ${todayCount} · All-time: ${totalCount}`;
+    }
+
+    function spawnFloatingHeartTap() {
+      const wrap = document.getElementById("thinkingOfYouWrap");
+      if (!wrap) return;
+      const badge = document.createElement("span");
+      badge.className = "float-plus-one";
+      badge.textContent = "+1 ♡";
+      const offsetPct = 38 + Math.round(Math.random() * 24);
+      badge.style.left = `${offsetPct}%`;
+      badge.style.top = "-6px";
+      wrap.appendChild(badge);
+      setTimeout(() => badge.remove(), 760);
+    }
+
+    function flushPendingPings() {
+      if (pingFlushTimer) {
+        clearTimeout(pingFlushTimer);
+        pingFlushTimer = null;
+      }
+      if (!activeRoomCode || !currentUser || pendingPingCount <= 0) return;
+
+      const count = pendingPingCount;
+      const todayKey = getLocalDateKey();
+      const nextTotal = (Number(spaceData.pingTotalCount) || 0) + count;
+      const nextToday = (spaceData.pingDayKey === todayKey ? (Number(spaceData.pingDayCount) || 0) : 0) + count;
+
+      pendingPingCount = 0;
+      spaceData.pingTotalCount = nextTotal;
+      spaceData.pingDayKey = todayKey;
+      spaceData.pingDayCount = nextToday;
+      renderThinkingCounters();
+
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), {
+        pingTotalCount: nextTotal,
+        pingDayKey: todayKey,
+        pingDayCount: nextToday
+      }));
+
+      bg(addDoc(collection(db, "rooms", activeRoomCode, "pings"), {
+        senderUid: currentUser.uid,
+        type: "heart",
+        count,
+        createdAt: serverTimestamp()
+      }));
+    }
+
     document.getElementById("thinkingOfYouBtn").addEventListener("click", async () => {
       if (!activeRoomCode || !currentUser) return;
       if (!getPartnerProfile()) {
         await showAlert("Your partner hasn't joined this space yet.");
         return;
       }
-      const label = document.getElementById("thinkingOfYouLabel");
-      if (Date.now() - lastPingAt < 20000) {
-        label.textContent = "Already sent ♡";
-        setTimeout(() => { label.textContent = "Thinking of you"; }, 1500);
-        return;
-      }
-      lastPingAt = Date.now();
       triggerHaptic("MEDIUM");
-      try {
-        await addDoc(collection(db, "rooms", activeRoomCode, "pings"), {
-          senderUid: currentUser.uid,
-          type: "heart",
-          createdAt: serverTimestamp()
-        });
+      pendingPingCount += 1;
+      spawnFloatingHeartTap();
+      renderThinkingCounters();
+
+      const label = document.getElementById("thinkingOfYouLabel");
+      if (label) {
         label.textContent = "Sent ♡";
-      } catch (err) {
-        lastPingAt = 0;
-        label.textContent = "Couldn't send";
+        clearTimeout(label._resetTimer);
+        label._resetTimer = setTimeout(() => { label.textContent = "Thinking of you"; }, 1200);
       }
-      setTimeout(() => { label.textContent = "Thinking of you"; }, 2500);
+
+      if (pingFlushTimer) clearTimeout(pingFlushTimer);
+      pingFlushTimer = setTimeout(flushPendingPings, 800);
     });
 
     function renderShareLocationUI() {
