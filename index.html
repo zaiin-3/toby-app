@@ -582,6 +582,17 @@
       -webkit-touch-callout: none;
       touch-action: manipulation;
     }
+    #photoViewerModal {
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 12px);
+    }
+    #photoViewerImageContainer {
+      overflow: hidden;
+    }
+    #photoViewerImg {
+      touch-action: none;
+      transform-origin: 0 0;
+    }
     @keyframes galleryHeartFloat {
       0% { opacity: 0; transform: translate(-50%, -35%) scale(0.7); }
       20% { opacity: 1; }
@@ -1596,7 +1607,7 @@
         </div>
       </div>
 
-      <div class="flex-1 flex items-center justify-center min-h-0 py-3">
+      <div id="photoViewerImageContainer" class="flex-1 flex items-center justify-center min-h-0 py-3 overflow-hidden">
         <img id="photoViewerImg" src="" class="max-w-full max-h-full object-contain rounded-xl" alt="Full screen">
       </div>
 
@@ -2256,6 +2267,182 @@
     checkAndShowPinLock();
 
     // ==================== FULL-SCREEN PHOTO VIEWER + SAVE + EDIT + REACT + DELETE ====================
+    const photoViewerModal = document.getElementById("photoViewerModal");
+    const photoViewerImageContainer = document.getElementById("photoViewerImageContainer");
+    const photoViewerImg = document.getElementById("photoViewerImg");
+    const photoViewerPointers = new Map();
+    let photoViewerScale = 1;
+    let photoViewerTranslateX = 0;
+    let photoViewerTranslateY = 0;
+    let photoViewerGesture = null;
+    let photoViewerSuppressClick = false;
+    let photoViewerSuppressClickTimer = null;
+
+    function resetPhotoViewerZoom() {
+      photoViewerScale = 1;
+      photoViewerTranslateX = 0;
+      photoViewerTranslateY = 0;
+      photoViewerPointers.clear();
+      photoViewerGesture = null;
+      photoViewerSuppressClick = false;
+      clearTimeout(photoViewerSuppressClickTimer);
+      photoViewerSuppressClickTimer = null;
+      photoViewerImg.style.transform = "";
+    }
+
+    function getPhotoViewerImageBounds() {
+      const containerRect = photoViewerImageContainer.getBoundingClientRect();
+      const width = photoViewerImg.offsetWidth;
+      const height = photoViewerImg.offsetHeight;
+      return {
+        containerRect,
+        width,
+        height,
+        left: (photoViewerImageContainer.clientWidth - width) / 2,
+        top: (photoViewerImageContainer.clientHeight - height) / 2
+      };
+    }
+
+    function applyPhotoViewerTransform() {
+      const bounds = getPhotoViewerImageBounds();
+      const clampAxis = (value, boxSize, offset, size) => {
+        const scaled = size * photoViewerScale;
+        if (scaled <= boxSize) return (boxSize - scaled) / 2 - offset;
+        return Math.max(boxSize - offset - scaled, Math.min(-offset, value));
+      };
+      photoViewerTranslateX = clampAxis(photoViewerTranslateX, photoViewerImageContainer.clientWidth, bounds.left, bounds.width);
+      photoViewerTranslateY = clampAxis(photoViewerTranslateY, photoViewerImageContainer.clientHeight, bounds.top, bounds.height);
+      photoViewerImg.style.transform = photoViewerScale === 1 && photoViewerTranslateX === 0 && photoViewerTranslateY === 0
+        ? ""
+        : `translate3d(${photoViewerTranslateX}px, ${photoViewerTranslateY}px, 0) scale(${photoViewerScale})`;
+    }
+
+    function suppressPhotoViewerClick() {
+      photoViewerSuppressClick = true;
+      clearTimeout(photoViewerSuppressClickTimer);
+      photoViewerSuppressClickTimer = setTimeout(() => {
+        photoViewerSuppressClick = false;
+        photoViewerSuppressClickTimer = null;
+      }, 1000);
+    }
+
+    photoViewerImg.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (photoViewerPointers.size >= 2) return;
+      if (photoViewerPointers.size === 0) {
+        photoViewerSuppressClick = false;
+        clearTimeout(photoViewerSuppressClickTimer);
+        photoViewerSuppressClickTimer = null;
+      }
+      photoViewerPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      photoViewerImg.setPointerCapture(event.pointerId);
+
+      if (photoViewerPointers.size === 1) {
+        photoViewerGesture = {
+          mode: "pan",
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          startTranslateX: photoViewerTranslateX,
+          startTranslateY: photoViewerTranslateY,
+          moved: false,
+          pinched: false
+        };
+        return;
+      }
+
+      cancelGalleryTap(activeViewerMemory?.id || "");
+      const pointerIds = Array.from(photoViewerPointers.keys());
+      const first = photoViewerPointers.get(pointerIds[0]);
+      const second = photoViewerPointers.get(pointerIds[1]);
+      const bounds = getPhotoViewerImageBounds();
+      const midpointX = (first.x + second.x) / 2 - bounds.containerRect.left;
+      const midpointY = (first.y + second.y) / 2 - bounds.containerRect.top;
+      photoViewerGesture = {
+        mode: "pinch",
+        pointerIds,
+        startDistance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+        startScale: photoViewerScale,
+        focalX: (midpointX - bounds.left - photoViewerTranslateX) / photoViewerScale,
+        focalY: (midpointY - bounds.top - photoViewerTranslateY) / photoViewerScale,
+        moved: true,
+        pinched: true
+      };
+    });
+
+    photoViewerImg.addEventListener("pointermove", (event) => {
+      const pointer = photoViewerPointers.get(event.pointerId);
+      if (!pointer || !photoViewerGesture) return;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+
+      if (photoViewerGesture.mode === "pan" && photoViewerGesture.pointerId === event.pointerId) {
+        const deltaX = event.clientX - photoViewerGesture.startX;
+        const deltaY = event.clientY - photoViewerGesture.startY;
+        if (Math.hypot(deltaX, deltaY) > 10) photoViewerGesture.moved = true;
+        photoViewerTranslateX = photoViewerGesture.startTranslateX + deltaX;
+        photoViewerTranslateY = photoViewerGesture.startTranslateY + deltaY;
+        applyPhotoViewerTransform();
+        return;
+      }
+
+      if (photoViewerGesture.mode !== "pinch") return;
+      const first = photoViewerPointers.get(photoViewerGesture.pointerIds[0]);
+      const second = photoViewerPointers.get(photoViewerGesture.pointerIds[1]);
+      if (!first || !second) return;
+      const bounds = getPhotoViewerImageBounds();
+      const midpointX = (first.x + second.x) / 2 - bounds.containerRect.left;
+      const midpointY = (first.y + second.y) / 2 - bounds.containerRect.top;
+      const distance = Math.hypot(second.x - first.x, second.y - first.y);
+      photoViewerScale = Math.max(1, Math.min(4, photoViewerGesture.startScale * distance / photoViewerGesture.startDistance));
+      photoViewerTranslateX = midpointX - bounds.left - photoViewerGesture.focalX * photoViewerScale;
+      photoViewerTranslateY = midpointY - bounds.top - photoViewerGesture.focalY * photoViewerScale;
+      applyPhotoViewerTransform();
+    });
+
+    function finishPhotoViewerPointer(event) {
+      if (!photoViewerPointers.has(event.pointerId)) return;
+      const gesture = photoViewerGesture;
+      photoViewerPointers.delete(event.pointerId);
+      if (!gesture) return;
+
+      if (gesture.mode === "pinch" && gesture.pointerIds.includes(event.pointerId)) {
+        suppressPhotoViewerClick();
+        const remainingPointerId = gesture.pointerIds.find((pointerId) => photoViewerPointers.has(pointerId));
+        if (remainingPointerId !== undefined) {
+          const remainingPointer = photoViewerPointers.get(remainingPointerId);
+          photoViewerGesture = {
+            mode: "pan",
+            pointerId: remainingPointerId,
+            startX: remainingPointer.x,
+            startY: remainingPointer.y,
+            startTranslateX: photoViewerTranslateX,
+            startTranslateY: photoViewerTranslateY,
+            moved: true,
+            pinched: true
+          };
+        } else {
+          photoViewerGesture = null;
+        }
+        return;
+      }
+
+      if (gesture.mode === "pan" && gesture.pointerId === event.pointerId) {
+        if (gesture.moved || gesture.pinched) suppressPhotoViewerClick();
+        photoViewerGesture = null;
+      }
+    }
+
+    photoViewerImg.addEventListener("pointerup", finishPhotoViewerPointer);
+    photoViewerImg.addEventListener("pointercancel", finishPhotoViewerPointer);
+
+    function closePhotoViewer() {
+      photoViewerModal.classList.add("hidden");
+      resetPhotoViewerZoom();
+      activeViewerDataUrl = "";
+      activeViewerMemory = null;
+    }
+
     function renderPhotoViewerReactions(memoryItem) {
       const bar = document.getElementById("photoViewerReactionsBar");
       if (!bar) return;
@@ -2271,9 +2458,10 @@
 
     function openPhotoViewer(dataUrl, caption = "Toby Photo", memoryItem = null) {
       if (!dataUrl) return;
+      resetPhotoViewerZoom();
       activeViewerDataUrl = dataUrl;
       activeViewerMemory = memoryItem;
-      document.getElementById("photoViewerImg").src = dataUrl;
+      photoViewerImg.src = dataUrl;
       document.getElementById("photoViewerCaption").textContent = caption || "Toby Photo";
       document.getElementById("saveViewerPhotoLabel").textContent = "Save";
 
@@ -2282,13 +2470,11 @@
       document.getElementById("deleteViewerPhotoBtn")?.classList.toggle("hidden", !isOwner);
       renderPhotoViewerReactions(memoryItem);
 
-      document.getElementById("photoViewerModal").classList.remove("hidden");
+      photoViewerModal.classList.remove("hidden");
     }
 
     document.getElementById("closePhotoViewerBtn").addEventListener("click", () => {
-      document.getElementById("photoViewerModal").classList.add("hidden");
-      activeViewerDataUrl = "";
-      activeViewerMemory = null;
+      closePhotoViewer();
     });
 
     document.getElementById("editViewerCaptionBtn").addEventListener("click", async () => {
@@ -2308,9 +2494,7 @@
       if (!activeViewerMemory?.id || !activeRoomCode) return;
       if (!(await askConfirm("Delete this photo?", "", { okText: "Delete" }))) return;
       const targetId = activeViewerMemory.id;
-      document.getElementById("photoViewerModal").classList.add("hidden");
-      activeViewerDataUrl = "";
-      activeViewerMemory = null;
+      closePhotoViewer();
       bg(deleteDoc(doc(db, "rooms", activeRoomCode, "memories", targetId)));
     });
 
@@ -2614,7 +2798,8 @@
       document.getElementById("comfortPrefsModal").classList.add("hidden");
       closeChatMessageActions();
       document.getElementById("emojiPickerModal").classList.add("hidden");
-      document.getElementById("photoViewerModal").classList.add("hidden");
+      photoViewerModal.classList.add("hidden");
+      resetPhotoViewerZoom();
     }
 
     // ==================== EMAIL & PASSWORD AUTHENTICATION + FORGOT PASSWORD ====================
@@ -5421,6 +5606,14 @@
     document.addEventListener("scroll", () => stopGalleryLongPress(true), true);
 
     document.getElementById("photoViewerImg").addEventListener("click", (event) => {
+      if (photoViewerSuppressClick) {
+        photoViewerSuppressClick = false;
+        clearTimeout(photoViewerSuppressClickTimer);
+        photoViewerSuppressClickTimer = null;
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (!activeViewerMemory?.id) return;
       registerGalleryPhotoTap(activeViewerMemory, null, event);
     });
