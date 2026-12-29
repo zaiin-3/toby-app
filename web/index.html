@@ -23,10 +23,10 @@
       --text-main: #f7edf2;
       --text-muted: #b5a1b0;
       --border-soft: rgba(228, 180, 202, 0.12);
-      --accent: #e8a5bd;
-      --accent-contrast: #26131d;
-      --accent-soft: rgba(232, 165, 189, 0.12);
-      --accent-glow: rgba(232, 165, 189, 0.09);
+      --accent: #60a5fa;
+      --accent-contrast: #08111e;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-glow: rgba(96, 165, 250, 0.11);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --bottom-nav-height: 64px;
@@ -144,10 +144,126 @@
     .surface-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-soft);
-      border-radius: 22px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
+
+    /* Mobile-first polish for content that should feel lighter than a dashboard card. */
+    .home-hero-copy { min-width: 0; flex: 1 1 auto; }
+    .home-hero-copy h1 { overflow-wrap: anywhere; }
+    #heroLiveTimeText { display: none !important; }
+
+    .memory-grid-card { min-width: 0; overflow: hidden; }
+    .memory-grid-card .view-mem-btn {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 16px;
+      background: var(--bg-card);
+    }
+    .memory-grid-card-caption { padding: 9px 2px 3px; }
+
+    .chat-message-photo { max-height: 320px; object-fit: contain; }
+
+    .empty-state-icon {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    .theme-choice-dot {
+      display: block;
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(127, 110, 122, 0.28);
+      border-radius: 50%;
+    }
+
+    .notifications-sheet {
+      max-height: 88vh;
+      max-height: min(88dvh, 760px);
+      padding-bottom: 20px;
+    }
+    .modal-drag-handle {
+      width: 40px;
+      height: 4px;
+      margin: 0 auto 4px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.38;
+      flex: 0 0 auto;
+    }
+
+    /* Notes: a shared notebook, with more room for poems and longer messages. */
+    .notes-subtabs { grid-template-columns: 1.15fr 1fr 0.72fr; }
+    .notes-subtabs button {
+      min-width: 0;
+      padding-inline: 4px;
+      white-space: nowrap;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+    }
+    #feedPostsList { display: flex; flex-direction: column; gap: 0; }
+    #feedPostsList > .note-entry {
+      min-width: 0;
+      padding: 19px 2px 21px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    #feedPostsList > .note-entry:last-child { border-bottom: 0; }
+    .note-entry-header { min-height: 40px; }
+    .note-entry-avatar { object-fit: cover; }
+    .note-entry-author { line-height: 1.25; }
+    .note-entry-time { margin-top: 2px; line-height: 1.25; }
+    .note-entry-content {
+      margin: 8px 0 10px;
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.75;
+      font-weight: 400;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+    .note-entry-footer { padding-top: 2px; }
+    #pinnedNoteText { font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Mood: larger touch targets and a clear, calm selected state. */
+    #moodPicker { gap: 11px; }
+    #moodPicker .mood-choice-btn {
+      min-height: 88px;
+      padding: 13px 7px;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--bg-elevated) 48%, var(--bg-card));
+      color: var(--text-main);
+    }
+    #moodPicker .mood-choice-btn[aria-pressed="true"] {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    #moodPicker .mood-choice-btn span:first-child { font-size: 27px; line-height: 1.1; }
+    #moodPicker .mood-choice-btn span:last-child { font-size: 13px; line-height: 1.25; font-weight: 600; }
+    .mood-summary-card { min-height: 64px; background: color-mix(in srgb, var(--bg-elevated) 54%, var(--bg-card)); }
+    .mood-summary-title { line-height: 1.35; }
+    .mood-summary-note { line-height: 1.55; }
+    .mood-week-entry { border: 1px solid var(--border-soft); background: color-mix(in srgb, var(--bg-elevated) 40%, var(--bg-card)); }
+    .mood-week-entry > div:first-child > div > span { font-size: 19px; line-height: 1; }
 
     .home-intimate-hero {
       background-color: transparent;
@@ -891,7 +1007,7 @@
     }
   </style>
   <style>
-    /* ===== Nunito font (built in, works offline). Delete this <style> to undo. ===== */
+    /* Keep Toby's bundled typefaces; these are loaded from local assets and work offline. */
     body, button, input, textarea { font-family: 'Toby Body', system-ui, sans-serif; }
     .font-editorial, .font-editorial.italic { font-family: 'Toby Head', system-ui, sans-serif; font-weight: 800; font-style: normal; letter-spacing: -0.015em; }
   </style>
@@ -1069,7 +1185,7 @@
 
         <div class="surface-card p-5 space-y-3">
           <div class="w-10 h-10 rounded-2xl accent-soft-bg flex items-center justify-center">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <i class="fa-solid fa-users"></i>
           </div>
           <h3 class="text-base font-semibold text-[var(--text-main)]">Start a New Space</h3>
           <p class="text-xs text-[var(--text-muted)]">Generate a private code and send it to your partner so only the two of you can enter.</p>
@@ -1167,10 +1283,10 @@
 
           <!-- Greeting + Daily Rhythm Vibe Check-In Card -->
           <div class="home-intimate-hero p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="space-y-1">
+            <div class="flex items-center justify-between gap-3">
+              <div class="space-y-1 home-hero-copy">
                 <p id="greetingTime" class="font-editorial italic text-xl accent-text">Good evening,</p>
-                <h1 class="font-editorial text-4xl leading-[1.08] text-[var(--text-main)]">
+                <h1 class="font-editorial text-4xl leading-[1.08] text-[var(--text-main)] break-words">
                   Our own little<br>space, <span id="myDisplayNameHero">You</span>.
                 </h1>
                 <p class="text-xs text-[var(--text-muted)] pt-1.5 flex items-center gap-1.5">
@@ -1291,7 +1407,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-6 h-6 rounded-lg accent-soft-bg flex items-center justify-center shrink-0">
-                  <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                  <i class="fa-regular fa-comment text-xs"></i>
                 </span>
                 <span id="whisperTagLabel" class="text-xs accent-text font-semibold truncate">Inside Whisper</span>
               </div>
@@ -1463,7 +1579,7 @@
 
         <!-- ==================== TAB 4: SHARED NOTES, PINNED NOTE & SOMEDAY LIST ==================== -->
         <section id="tab-feed" class="hidden flex-1 overflow-y-auto no-scrollbar p-5 pb-24 space-y-4">
-          <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl surface-pill">
+          <div class="notes-subtabs grid grid-cols-3 gap-2 p-1 rounded-2xl surface-pill">
             <button type="button" id="subtabNotesBtn" aria-pressed="true" class="min-h-11 py-2 rounded-xl text-xs font-semibold accent-bg transition">
               Notes & Pinned
             </button>
@@ -1500,7 +1616,7 @@
               </div>
             </div>
 
-            <div id="feedPostsList" class="space-y-3"></div>
+            <div id="feedPostsList" class="space-y-0"></div>
           </div>
 
           <!-- Shared Someday / Visit List Sub-View -->
@@ -1561,7 +1677,7 @@
         <section id="tab-mood" class="hidden flex-1 overflow-y-auto no-scrollbar p-5 pb-28 space-y-4">
           <div>
             <h2 class="font-editorial text-3xl text-[var(--text-main)]">Mood</h2>
-            <p class="text-xs text-[var(--text-muted)]">A tiny daily check-in for the two of us</p>
+            <p class="text-xs text-[var(--text-muted)]">Daily Check-In</p>
           </div>
 
           <!-- Today's Check-In Card -->
@@ -1600,7 +1716,6 @@
             <div class="flex items-center justify-between">
               <p id="moodWeekTitle" class="text-sm font-bold">This week</p>
               <div class="flex items-center gap-1.5">
-                <span class="text-xs text-[var(--text-muted)]">Swipe</span>
                 <button type="button" id="moodPrevWeekBtn" aria-label="Previous week" class="hit-area w-8 h-8 rounded-lg surface-pill flex items-center justify-center text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition" title="Previous week">
                   <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
                 </button>
@@ -1854,8 +1969,9 @@
     </div>
 
     <!-- ==================== IN-APP NOTIFICATIONS MODAL ==================== -->
-    <div id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notificationsModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-5">
-      <div class="surface-card w-full max-w-sm max-h-[78vh] flex flex-col p-5 space-y-3 !rounded-2xl">
+    <div id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notificationsModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
+      <div class="surface-card notifications-sheet w-full max-w-sm flex flex-col p-5 space-y-3 !rounded-t-3xl md:!rounded-2xl">
+        <div class="modal-drag-handle" aria-hidden="true"></div>
         <div class="flex items-center justify-between shrink-0">
           <div>
             <h3 id="notificationsModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Activity</h3>
@@ -1943,20 +2059,20 @@
         <div>
           <label class="block text-xs text-[var(--text-muted)] mb-2">Accent Color</label>
           <div class="grid grid-cols-4 gap-2" id="themePickerGrid">
-            <button type="button" data-theme="rose" class="theme-choice flex flex-col items-center gap-1.5 p-2 rounded-xl surface-pill border border-transparent">
-              <span class="w-5 h-5 rounded-full bg-[#e8a5bd]"></span>
-              <span class="text-[11px] text-[var(--text-main)]">Rose</span>
-            </button>
             <button type="button" data-theme="blue" class="theme-choice flex flex-col items-center gap-1.5 p-2 rounded-xl surface-pill border border-transparent">
-              <span class="w-5 h-5 rounded-full bg-[#3b5bdb]"></span>
+              <span class="theme-choice-dot" aria-hidden="true"></span>
               <span class="text-[11px] text-[var(--text-main)]">Blue</span>
             </button>
+            <button type="button" data-theme="rose" class="theme-choice flex flex-col items-center gap-1.5 p-2 rounded-xl surface-pill border border-transparent">
+              <span class="theme-choice-dot" aria-hidden="true"></span>
+              <span class="text-[11px] text-[var(--text-main)]">Rose</span>
+            </button>
             <button type="button" data-theme="emerald" class="theme-choice flex flex-col items-center gap-1.5 p-2 rounded-xl surface-pill border border-transparent">
-              <span class="w-5 h-5 rounded-full bg-[#0b8f5a]"></span>
+              <span class="theme-choice-dot" aria-hidden="true"></span>
               <span class="text-[11px] text-[var(--text-main)]">Green</span>
             </button>
             <button type="button" data-theme="amber" class="theme-choice flex flex-col items-center gap-1.5 p-2 rounded-xl surface-pill border border-transparent">
-              <span class="w-5 h-5 rounded-full bg-[#b86e00]"></span>
+              <span class="theme-choice-dot" aria-hidden="true"></span>
               <span class="text-[11px] text-[var(--text-main)]">Amber</span>
             </button>
           </div>
@@ -2036,6 +2152,12 @@
       localCache: persistentLocalCache()
     });
 
+    // Standard Firestore increment transform, loaded dynamically so older local
+    // bundles without this export still allow Toby to start and queue ping events.
+    const firestoreIncrementPromise = import("./assets/firebase-bundle.js")
+      .then((bundle) => typeof bundle.increment === "function" ? bundle.increment : null)
+      .catch(() => null);
+
     const LOCAL_MODE_KEY = "lereio_appearance_mode_v1";
     const LOCAL_THEME_KEY = "lereio_accent_theme_v1";
     const LOCAL_PIN_KEY = "lereio_privacy_pin_v1";
@@ -2088,7 +2210,7 @@
     let activeTab = "home";
     let authMode = "login";
     let currentMode = localStorage.getItem(LOCAL_MODE_KEY) || "dark";
-    let currentAccent = localStorage.getItem(LOCAL_THEME_KEY) || "rose";
+    let currentAccent = localStorage.getItem(LOCAL_THEME_KEY) || "blue";
 
     function createDefaultConnectionStreak() {
       return {
@@ -2108,9 +2230,12 @@
         albums: ["All", "Moments", "Selfies", "Dates"],
         memberUids: [],
         whispers: [],
+        whisperPinnedById: {},
         pinnedNoteId: "",
         somedayItems: [],
+        somedayDoneById: {},
         somedayPinnedId: "",
+        pingDailyCounts: {},
         nextMeetup: "",
         streak: createDefaultConnectionStreak(),
         importantDates: []
@@ -2225,12 +2350,14 @@
       });
     }
 
-    function checkAndShowPinLock() {
+    function checkAndShowPinLock(closeOtherModals = true) {
       const saved = getSavedPin();
       const overlay = document.getElementById("pinLockOverlay");
       if (saved && saved.length === 4) {
         dialogCancelFn?.();
-        closeAllModals();
+        // On initial module startup, no app dialogs can be open yet. Skipping
+        // closeAllModals avoids accessing the photo viewer before it is initialized.
+        if (closeOtherModals) closeAllModals();
         enteredPin = "";
         updatePinDots();
         document.getElementById("pinLockHint").textContent = "Enter your 4-digit PIN to continue";
@@ -2315,7 +2442,7 @@
       refreshPinSettingsUI();
     });
 
-    checkAndShowPinLock();
+    checkAndShowPinLock(false);
 
     // ==================== FULL-SCREEN PHOTO VIEWER + SAVE + EDIT + REACT + DELETE ====================
     const photoViewerModal = document.getElementById("photoViewerModal");
@@ -2672,7 +2799,7 @@
     function applyAppearance(mode, accentKey) {
       const prevMode = currentMode;
       currentMode = mode === "light" ? "light" : "dark";
-      currentAccent = accentKey in ACCENTS ? accentKey : "rose";
+      currentAccent = accentKey in ACCENTS ? accentKey : "blue";
       localStorage.setItem(LOCAL_MODE_KEY, currentMode);
       localStorage.setItem(LOCAL_THEME_KEY, currentAccent);
 
@@ -2725,6 +2852,11 @@
 
       document.querySelectorAll(".theme-choice").forEach((btn) => {
         btn.style.borderColor = btn.dataset.theme === currentAccent ? activeColor : "transparent";
+        const dot = btn.querySelector(".theme-choice-dot");
+        const dotAccent = ACCENTS[btn.dataset.theme];
+        if (dot && dotAccent) {
+          dot.style.backgroundColor = currentMode === "light" ? dotAccent.light : dotAccent.dark;
+        }
       });
 
       if (leafletMap && prevMode !== currentMode) {
@@ -2817,43 +2949,98 @@
     });
     document.getElementById("dialogCancelBtn").addEventListener("click", () => dialogCancelFn?.());
 
-    function compressImage(file, maxWidth = 1360, quality = 0.85) {
+    function compressImage(file, maxWidth = 1360, quality = 0.85, maxHeight = maxWidth) {
       return new Promise((resolve) => {
+        const fileType = String(file?.type || "").toLowerCase();
+        if (!file || (fileType && !fileType.startsWith("image/"))) {
+          resolve(null);
+          return;
+        }
+
         const reader = new FileReader();
         reader.onerror = () => resolve(null);
-        reader.onload = (e) => {
+        reader.onload = (event) => {
           const img = new Image();
+          img.onerror = () => resolve(null);
           img.onload = () => {
-            const renderAt = (targetW, q) => {
-              const canvas = document.createElement("canvas");
-              let w = img.width;
-              let h = img.height;
-              if (w > targetW) {
-                h = Math.round((h * targetW) / w);
-                w = targetW;
-              }
-              canvas.width = w;
-              canvas.height = h;
-              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-              return canvas.toDataURL("image/jpeg", q);
-            };
-
-            let currentW = maxWidth;
-            let currentQ = quality;
-            let dataUrl = renderAt(currentW, currentQ);
-
-            while (dataUrl.length > 880000 && currentQ > 0.55) {
-              currentQ -= 0.08;
-              if (currentW > 960) currentW = Math.round(currentW * 0.85);
-              dataUrl = renderAt(currentW, currentQ);
+            const sourceWidth = img.naturalWidth || img.width;
+            const sourceHeight = img.naturalHeight || img.height;
+            if (!sourceWidth || !sourceHeight) {
+              resolve(null);
+              return;
             }
 
-            resolve(dataUrl);
+            // Fit both dimensions, so tall portrait photos and screenshots cannot
+            // bypass the compression limit by having a small width.
+            const fitScale = Math.min(1, maxWidth / sourceWidth, maxHeight / sourceHeight);
+            let targetWidth = Math.max(1, Math.round(sourceWidth * fitScale));
+            let targetHeight = Math.max(1, Math.round(sourceHeight * fitScale));
+            const maxDataUrlLength = 880000;
+
+            const renderAt = (width, height, q) => {
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+                const context = canvas.getContext("2d");
+                if (!context) return null;
+                context.drawImage(img, 0, 0, width, height);
+                return canvas.toDataURL("image/jpeg", q);
+              } catch (error) {
+                console.warn("Image compression failed", error);
+                return null;
+              }
+            };
+
+            const qualitySteps = [...new Set([
+              quality,
+              Math.min(quality, 0.76),
+              0.68,
+              0.60,
+              0.54,
+              0.48
+            ])].filter((q) => Number.isFinite(q) && q > 0 && q <= 1);
+
+            let dataUrl = null;
+            for (const q of qualitySteps) {
+              dataUrl = renderAt(targetWidth, targetHeight, q);
+              if (dataUrl && dataUrl.length <= maxDataUrlLength) {
+                resolve(dataUrl);
+                return;
+              }
+            }
+
+            // If quality alone is insufficient, progressively reduce both sides
+            // while preserving the source aspect ratio.
+            while (Math.max(targetWidth, targetHeight) > 360) {
+              targetWidth = Math.max(1, Math.floor(targetWidth * 0.82));
+              targetHeight = Math.max(1, Math.floor(targetHeight * 0.82));
+              for (const q of [0.54, 0.48, 0.42]) {
+                dataUrl = renderAt(targetWidth, targetHeight, q);
+                if (dataUrl && dataUrl.length <= maxDataUrlLength) {
+                  resolve(dataUrl);
+                  return;
+                }
+              }
+            }
+
+            // Never return a data URL that may exceed Firestore's document limit.
+            resolve(dataUrl && dataUrl.length <= maxDataUrlLength ? dataUrl : null);
           };
-          img.onerror = () => resolve(null);
-          img.src = e.target.result;
+
+          if (typeof event.target.result !== "string") {
+            resolve(null);
+            return;
+          }
+          img.src = event.target.result;
         };
-        reader.readAsDataURL(file);
+
+        try {
+          reader.readAsDataURL(file);
+        } catch (error) {
+          console.warn("Could not read image", error);
+          resolve(null);
+        }
       });
     }
 
@@ -3256,9 +3443,12 @@
           theme: currentAccent,
           albums: ["All", "Moments", "Selfies", "Dates"],
           whispers: [],
+          whisperPinnedById: {},
           pinnedNoteId: "",
           somedayItems: [],
+          somedayDoneById: {},
           somedayPinnedId: "",
+          pingDailyCounts: {},
           nextMeetup: "",
           importantDates: [],
           memberUids: [currentUser.uid],
@@ -3789,8 +3979,15 @@
     // ==================== ROTATING WHISPERS ====================
     function getWhispersList() {
       const rawCustom = Array.isArray(spaceData.whispers) ? spaceData.whispers : [];
-      const pinned = rawCustom.filter((w) => w.pinned);
-      const unpinned = rawCustom.filter((w) => !w.pinned);
+      const pinMap = spaceData.whisperPinnedById || {};
+      const custom = rawCustom.map((whisper) => ({
+        ...whisper,
+        pinned: whisper.id && Object.prototype.hasOwnProperty.call(pinMap, whisper.id)
+          ? Boolean(pinMap[whisper.id])
+          : Boolean(whisper.pinned)
+      }));
+      const pinned = custom.filter((w) => w.pinned);
+      const unpinned = custom.filter((w) => !w.pinned);
       return [...pinned, ...unpinned, ...DEFAULT_WHISPERS];
     }
 
@@ -3818,12 +4015,18 @@
 
       if (!item.isDefault && item.id) {
         pinBtn.classList.remove("hidden");
-        delBtn.classList.remove("hidden");
         pinIcon.className = item.pinned ? "fa-solid fa-star text-xs accent-text" : "fa-regular fa-star text-xs";
       } else {
         pinBtn.classList.add("hidden");
-        delBtn.classList.add("hidden");
       }
+
+      // Only the account that created a custom whisper may delete it.
+      // Older whispers without authorUid are intentionally non-deletable here
+      // because their original author cannot be determined reliably.
+      const canDeleteWhisper = Boolean(
+        !item.isDefault && item.id && currentUser && item.authorUid === currentUser.uid
+      );
+      delBtn.classList.toggle("hidden", !canDeleteWhisper);
     }
 
     document.getElementById("cycleWhisperBtn").addEventListener("click", () => {
@@ -3839,6 +4042,7 @@
       if (!note || !note.trim()) return;
       const newEntry = {
         id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        authorUid: currentUser.uid,
         pinned: false,
         tag: "Inside Note",
         text: `"${note.trim()}"`
@@ -3853,20 +4057,39 @@
       const currentItem = list[whisperIndex];
       if (!currentItem || currentItem.isDefault || !currentItem.id) return;
 
-      const updated = (Array.isArray(spaceData.whispers) ? spaceData.whispers : []).map((w) =>
-        w.id === currentItem.id ? { ...w, pinned: !w.pinned } : w
-      );
-      bg(updateDoc(doc(db, "rooms", activeRoomCode), { whispers: updated }));
+      const nextPinned = !Boolean(currentItem.pinned);
+      // A separate per-ID field avoids rewriting the shared whispers array.
+      // updateDoc is queued by Firestore's persistent local cache while offline.
+      bg(updateDoc(
+        doc(db, "rooms", activeRoomCode),
+        new FieldPath("whisperPinnedById", currentItem.id),
+        nextPinned
+      ));
       whisperIndex = 0;
     });
 
     document.getElementById("deleteWhisperBtn").addEventListener("click", async () => {
+      if (!activeRoomCode || !currentUser) return;
       const list = getWhispersList();
       const currentItem = list[whisperIndex];
       if (!currentItem || currentItem.isDefault || !currentItem.id) return;
+
+      // Re-check ownership in the action handler; hiding the button alone is not enough.
+      if (currentItem.authorUid !== currentUser.uid) {
+        renderWhisper();
+        return;
+      }
       if (!(await askConfirm("Remove this note?", "", { okText: "Remove" }))) return;
 
-      bg(updateDoc(doc(db, "rooms", activeRoomCode), { whispers: arrayRemove(currentItem) }));
+      // The selected whisper may have changed while the confirmation was open.
+      const latestOwnedItem = (Array.isArray(spaceData.whispers) ? spaceData.whispers : [])
+        .find((item) => item.id === currentItem.id && item.authorUid === currentUser.uid);
+      if (!latestOwnedItem) {
+        renderWhisper();
+        return;
+      }
+
+      bg(updateDoc(doc(db, "rooms", activeRoomCode), { whispers: arrayRemove(latestOwnedItem) }));
       whisperIndex = 0;
     });
 
@@ -4624,7 +4847,7 @@
       const compressed = await compressImage(file, 400, 0.82);
       if (!compressed) {
         e.target.value = "";
-        await showAlert("Couldn't load that image. Please choose another.");
+        await showAlert("Couldn't prepare that image. Try a smaller image or another format.");
         return;
       }
       pendingAvatarBase64 = compressed;
@@ -4739,28 +4962,34 @@
     });
 
     // ==================== SHARED EMOJI REACTION ENGINE (CHAT, GALLERY & NOTES) ====================
-    async function toggleTargetReaction(collectionName, docId, emoji, commentIndex = null) {
+    async function toggleTargetReaction(collectionName, docId, emoji, commentId = null) {
       if (!emoji || !activeRoomCode || !currentUser) return;
 
-      if (collectionName === "posts" && commentIndex !== null && commentIndex !== undefined) {
+      if (collectionName === "posts" && commentId !== null && commentId !== undefined) {
         const post = allPosts.find((x) => x.id === docId);
-        if (!post || !Array.isArray(post.comments) || !post.comments[commentIndex]) return;
-        const nextComments = post.comments.map((c, idx) => {
-          if (idx !== commentIndex) return c;
-          const curReactions = c.reactions || {};
-          const listForEmoji = Array.isArray(curReactions[emoji]) ? [...curReactions[emoji]] : [];
-          const nextUids = listForEmoji.includes(currentUser.uid)
-            ? listForEmoji.filter((id) => id !== currentUser.uid)
-            : [...listForEmoji, currentUser.uid];
-          return {
-            ...c,
-            reactions: {
-              ...curReactions,
-              [emoji]: nextUids
-            }
-          };
-        });
-        bg(updateDoc(doc(db, "rooms", activeRoomCode, "posts", docId), { comments: nextComments }));
+        if (!post || !Array.isArray(post.comments)) return;
+        const key = String(commentId);
+        const comment = post.comments.find((entry, idx) =>
+          String(entry.id || `legacy_${idx}`) === key
+        );
+        if (!comment) return;
+
+        const legacyUids = Array.isArray(comment.reactions?.[emoji])
+          ? comment.reactions[emoji]
+          : [];
+        const existingOverrides = post.commentReactionOverrides?.[key]?.[emoji] || {};
+        const hasUserOverride = Object.prototype.hasOwnProperty.call(existingOverrides, currentUser.uid);
+        const currentlyReacted = hasUserOverride
+          ? Boolean(existingOverrides[currentUser.uid])
+          : legacyUids.includes(currentUser.uid);
+
+        // Only this user's boolean is changed. Other users' reactions and the
+        // comments array are preserved, including when this write is offline.
+        bg(updateDoc(
+          doc(db, "rooms", activeRoomCode, "posts", docId),
+          new FieldPath("commentReactionOverrides", key, emoji, currentUser.uid),
+          !currentlyReacted
+        ));
         return;
       }
 
@@ -4817,8 +5046,8 @@
       ));
     }
 
-    function openEmojiPicker(collectionName, docId, commentIndex = null) {
-      activeReactionTarget = { collection: collectionName, id: docId, commentIndex };
+    function openEmojiPicker(collectionName, docId, commentId = null) {
+      activeReactionTarget = { collection: collectionName, id: docId, commentId };
       const grid = document.getElementById("emojiPickerGrid");
       grid.innerHTML = PICKER_EMOJIS.map((emoji) => `
         <button type="button" data-pick-emoji="${escapeHtml(emoji)}"
@@ -4836,7 +5065,7 @@
               activeReactionTarget.collection,
               activeReactionTarget.id,
               chosen,
-              activeReactionTarget.commentIndex
+              activeReactionTarget.commentId
             );
           }
         });
@@ -4855,7 +5084,7 @@
         activeReactionTarget.collection,
         activeReactionTarget.id,
         val,
-        activeReactionTarget.commentIndex
+        activeReactionTarget.commentId
       );
     });
 
@@ -4981,7 +5210,7 @@
         document.getElementById("newChatMessageBtn").classList.add("hidden");
         container.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center text-center px-6 opacity-75">
-            <span class="accent-text"><svg class="toby" width="96" height="67" aria-hidden="true"><use href="#toby"></use></svg></span>
+            <span class="empty-state-icon" aria-hidden="true"><i class="fa-regular fa-comments"></i></span>
           <p class="font-editorial text-2xl text-[var(--text-main)]">No messages yet</p>
             <p class="text-xs text-[var(--text-muted)] mt-1">Say hi to start your private conversation.</p>
           </div>
@@ -5017,7 +5246,7 @@
               ${quoteHtml ? `<div class="max-w-[82%] flex justify-end">${quoteHtml}</div>` : ""}
               <div class="flex items-center max-w-[86%]">
                 ${safeImageUrl(msg.image)
-                  ? `<img src="${safeImageUrl(msg.image)}" alt="Chat photo" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="chat-message-photo view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer">`
+                  ? `<img src="${safeImageUrl(msg.image)}" alt="Chat photo" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="chat-message-photo view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer" style="max-height: 320px; object-fit: contain;">`
                   : `<div class="chat-message-bubble px-4 py-2.5 rounded-2xl rounded-br-sm accent-bg text-sm font-medium break-words">${escapeHtml(msg.text)}</div>`
                 }
               </div>
@@ -5042,7 +5271,7 @@
                 <div class="flex flex-col items-start">
                   <div class="flex items-center gap-1.5">
                     ${safeImageUrl(msg.image)
-                      ? `<img src="${safeImageUrl(msg.image)}" alt="Chat photo" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="chat-message-photo view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer">`
+                      ? `<img src="${safeImageUrl(msg.image)}" alt="Chat photo" loading="lazy" decoding="async" data-view-msg-img="${msg.id}" class="chat-message-photo view-msg-img-btn max-w-[215px] rounded-2xl border border-[var(--border-soft)] cursor-pointer" style="max-height: 320px; object-fit: contain;">`
                       : `<div class="chat-message-bubble px-4 py-2.5 rounded-2xl rounded-bl-sm surface-card text-[var(--text-main)] text-sm break-words">${escapeHtml(msg.text)}</div>`
                     }
                   </div>
@@ -5457,7 +5686,7 @@
       const base64 = await compressImage(file, 1360, 0.85);
       if (!base64) {
         e.target.value = "";
-        await showAlert("Couldn't load that image. Please choose another.");
+        await showAlert("Couldn't prepare that image. Try a smaller image or another format.");
         return;
       }
       recordDailyActivity();
@@ -5538,7 +5767,10 @@
         });
       });
 
-      const latestMemory = allMemories[0];
+      const filtered = selectedAlbum === "All"
+        ? allMemories
+        : allMemories.filter((m) => m.album === selectedAlbum);
+      const latestMemory = filtered[0] || null;
       const heroCard = document.getElementById("latestMemoryHero");
       if (latestMemory) {
         heroCard.classList.remove("hidden");
@@ -5552,16 +5784,12 @@
         document.getElementById("latestMemoryReactionAvatars").innerHTML = "";
       }
 
-      const filtered = selectedAlbum === "All"
-        ? allMemories
-        : allMemories.filter((m) => m.album === selectedAlbum);
-
       const grid = document.getElementById("memoriesGrid");
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-2 surface-card p-8 text-center space-y-1.5">
-            <span class="accent-text"><svg class="toby" width="96" height="67" aria-hidden="true"><use href="#toby"></use></svg></span>
-            <p class="font-editorial text-2xl text-[var(--text-main)]">No photos yet</p>
+            <span class="empty-state-icon" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
+            <p class="font-editorial text-2xl text-[var(--text-main)]">${selectedAlbum === "All" ? "No photos yet" : "No photos in this album yet"}</p>
             <p class="text-xs text-[var(--text-muted)]">Tap "Upload" above to add your first memory.</p>
           </div>
         `;
@@ -5570,12 +5798,12 @@
 
       const gridItems = filtered.filter((item) => item.id !== latestMemory?.id);
       grid.innerHTML = gridItems.map((item) => `
-        <div class="surface-card overflow-hidden">
+        <div class="memory-grid-card">
           <div class="relative">
-            <img src="${safeImageUrl(item.url)}" alt="${escapeHtml(item.caption || "Shared memory")}" loading="lazy" decoding="async" data-gallery-photo-id="${escapeHtml(item.id)}" class="view-mem-btn w-full h-36 object-cover cursor-pointer">
+            <img src="${safeImageUrl(item.url)}" alt="${escapeHtml(item.caption || "Shared memory")}" loading="lazy" decoding="async" data-gallery-photo-id="${escapeHtml(item.id)}" class="view-mem-btn cursor-pointer">
             <div class="gallery-photo-reactions">${buildGalleryReactionAvatars(item)}</div>
           </div>
-          <div class="p-2.5">
+          <div class="memory-grid-card-caption">
             <p class="text-xs text-[var(--text-main)] break-words leading-snug">${escapeHtml(item.caption)}</p>
             <p class="text-[11px] text-[var(--text-muted)] mt-0.5">${escapeHtml(item.album)}</p>
           </div>
@@ -5806,7 +6034,7 @@
       const url = await compressImage(file, 1360, 0.85);
       if (!url) {
         e.target.value = "";
-        await showAlert("Couldn't load that image. Please choose another.");
+        await showAlert("Couldn't prepare that image. Try a smaller image or another format.");
         return;
       }
 
@@ -5924,7 +6152,7 @@
       const pinnedBanner = document.getElementById("pinnedNoteBanner");
       const pinnedText = document.getElementById("pinnedNoteText");
 
-      function attachHeartLongPress(btn, postId, commentIdx = null, emoji = "♡") {
+      function attachHeartLongPress(btn, postId, commentId = null, emoji = "♡") {
         let timer = null;
         let start = null;
         let suppressUntil = 0;
@@ -5942,7 +6170,7 @@
           removePressListeners();
         };
         const openPicker = () => {
-          openEmojiPicker("posts", postId, commentIdx);
+          openEmojiPicker("posts", postId, commentId);
           suppressUntil = Date.now() + 1200;
         };
         const onMove = (event) => {
@@ -5986,7 +6214,7 @@
             event.stopPropagation();
             return;
           }
-          await toggleTargetReaction("posts", postId, emoji, commentIdx);
+          await toggleTargetReaction("posts", postId, emoji, commentId);
         });
       }
 
@@ -6004,7 +6232,7 @@
       if (posts.length === 0) {
         list.innerHTML = `
           <div class="surface-card p-8 text-center space-y-1">
-            <span class="accent-text"><svg class="toby" width="96" height="67" aria-hidden="true"><use href="#toby"></use></svg></span>
+            <span class="empty-state-icon" aria-hidden="true"><i class="fa-regular fa-note-sticky"></i></span>
           <p class="font-editorial text-2xl text-[var(--text-main)]">Toby is waiting for a note</p>
             <p class="text-xs text-[var(--text-muted)]">Write something above for the two of you.</p>
           </div>
@@ -6024,8 +6252,8 @@
 
         const authorSafePhoto = safeImageUrl(authorProf.photo);
         const avatarHtml = authorSafePhoto
-          ? `<img src="${authorSafePhoto}" alt="${escapeHtml(displayAuthor)}" loading="lazy" decoding="async" class="w-7 h-7 rounded-full object-cover shrink-0">`
-          : `<div class="w-7 h-7 rounded-full surface-pill accent-text flex items-center justify-center font-bold text-xs shrink-0">${escapeHtml((authorProf.name || "?")[0].toUpperCase())}</div>`;
+          ? `<img src="${authorSafePhoto}" alt="${escapeHtml(displayAuthor)}" loading="lazy" decoding="async" class="note-entry-avatar w-8 h-8 rounded-full object-cover shrink-0">`
+          : `<div class="note-entry-avatar w-8 h-8 rounded-full surface-pill accent-text flex items-center justify-center font-bold text-xs shrink-0">${escapeHtml((authorProf.name || "?")[0].toUpperCase())}</div>`;
 
         const heartUids = Array.isArray(reactions["♡"]) ? reactions["♡"] : [];
         const heartActive = heartUids.includes(currentUser.uid);
@@ -6047,13 +6275,13 @@
           }).join("");
 
         return `
-          <div class="surface-card p-4 border-l-2 border-l-[var(--accent)] space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+          <article class="note-entry space-y-3">
+            <div class="note-entry-header flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 ${avatarHtml}
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold text-[var(--text-main)] truncate">${escapeHtml(displayAuthor)}</p>
-                  <p class="text-xs text-[var(--text-muted)]">${timeLabel}${editedLabel}</p>
+                  <p class="note-entry-author text-sm font-semibold text-[var(--text-main)] truncate">${escapeHtml(displayAuthor)}</p>
+                  <p class="note-entry-time text-xs text-[var(--text-muted)]">${timeLabel}${editedLabel}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -6073,9 +6301,9 @@
               </div>
             </div>
 
-            <p class="text-sm text-[var(--text-main)]/95 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.content)}</p>
+            <p class="note-entry-content whitespace-pre-wrap break-words">${escapeHtml(post.content)}</p>
 
-            <div class="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+            <div class="note-entry-footer flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${heartUids.length > 0 || !hasOtherReaction ? `
                 <button type="button" data-react-post="${post.id}" data-note-heart-post="${post.id}" data-emoji="♡" aria-label="Heart note (hold for more reactions)"
@@ -6094,7 +6322,20 @@
             ${comments.length > 0 ? `
               <div class="bg-[var(--bg-elevated)] rounded-xl p-2.5 space-y-2">
                 ${comments.map((c, idx) => {
-                  const cReactions = c.reactions || {};
+                  const commentKey = String(c.id || `legacy_${idx}`);
+                  const baseReactions = c.reactions || {};
+                  const reactionOverrides = post.commentReactionOverrides?.[commentKey] || {};
+                  const emojiKeys = new Set([...Object.keys(baseReactions), ...Object.keys(reactionOverrides)]);
+                  const cReactions = {};
+                  emojiKeys.forEach((reactionEmoji) => {
+                    const uids = new Set(Array.isArray(baseReactions[reactionEmoji]) ? baseReactions[reactionEmoji] : []);
+                    const userOverrides = reactionOverrides[reactionEmoji] || {};
+                    Object.entries(userOverrides).forEach(([uid, enabled]) => {
+                      if (enabled) uids.add(uid);
+                      else uids.delete(uid);
+                    });
+                    cReactions[reactionEmoji] = [...uids];
+                  });
                   const cHeartUids = Array.isArray(cReactions["♡"]) ? cReactions["♡"] : [];
                   const cHeartActive = cHeartUids.includes(currentUser.uid);
                   const cPills = Object.entries(cReactions)
@@ -6102,7 +6343,7 @@
                     .map(([emoji, uids]) => {
                       const active = uids.includes(currentUser.uid);
                       return `
-                        <button type="button" data-react-comment-post="${post.id}" data-comment-idx="${idx}" data-emoji="${escapeHtml(emoji)}"
+                        <button type="button" data-react-comment-post="${post.id}" data-comment-id="${escapeHtml(commentKey)}" data-emoji="${escapeHtml(emoji)}"
                           class="react-comment-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full surface-pill text-xs transition ${active ? "border border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-main)]"}">
                           <span>${escapeHtml(emoji)}</span>
                           ${uids.length > 1 ? `<span>${uids.length}</span>` : ""}
@@ -6113,7 +6354,7 @@
                     <div class="space-y-1">
                       <div class="flex items-start justify-between gap-2">
                         <p class="text-xs text-[var(--text-muted)] break-words flex-1 min-w-0"><span class="accent-text font-medium">${escapeHtml(c.authorName)}:</span> ${escapeHtml(c.text)}</p>
-                        <button type="button" data-comment-heart-post="${post.id}" data-comment-idx="${idx}" aria-label="Heart reply (hold for more reactions)"
+                        <button type="button" data-comment-heart-post="${post.id}" data-comment-id="${escapeHtml(commentKey)}" aria-label="Heart reply (hold for more reactions)"
                           class="comment-heart-btn inline-flex items-center gap-0.5 px-2 py-1 rounded-full surface-pill text-xs transition shrink-0 ${cHeartActive ? "accent-text font-semibold" : "text-[var(--text-muted)]"}">
                           <span>♡</span>
                           ${cHeartUids.length > 0 ? `<span>${cHeartUids.length}</span>` : ""}
@@ -6125,7 +6366,7 @@
                 }).join("")}
               </div>
             ` : ""}
-          </div>
+          </article>
         `;
       }).join("");
 
@@ -6176,12 +6417,12 @@
       });
 
       list.querySelectorAll("[data-comment-heart-post]").forEach((btn) => {
-        attachHeartLongPress(btn, btn.dataset.commentHeartPost, Number(btn.dataset.commentIdx));
+        attachHeartLongPress(btn, btn.dataset.commentHeartPost, btn.dataset.commentId);
       });
 
       list.querySelectorAll(".react-comment-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          await toggleTargetReaction("posts", btn.dataset.reactCommentPost, btn.dataset.emoji, Number(btn.dataset.commentIdx));
+          await toggleTargetReaction("posts", btn.dataset.reactCommentPost, btn.dataset.emoji, btn.dataset.commentId);
         });
       });
 
@@ -6233,6 +6474,14 @@
       }));
     });
 
+    function isSomedayItemDone(item) {
+      const id = String(item?.id || "");
+      const doneMap = spaceData.somedayDoneById || {};
+      return id && Object.prototype.hasOwnProperty.call(doneMap, id)
+        ? Boolean(doneMap[id])
+        : Boolean(item?.done);
+    }
+
     function renderSomedayList() {
       const container = document.getElementById("somedayListContainer");
       if (!container) return;
@@ -6241,7 +6490,7 @@
       if (items.length === 0) {
         container.innerHTML = `
           <div class="surface-card p-6 text-center space-y-1">
-            <span class="accent-text"><svg class="toby" width="96" height="67" aria-hidden="true"><use href="#toby"></use></svg></span>
+            <span class="empty-state-icon" aria-hidden="true"><i class="fa-regular fa-bookmark"></i></span>
           <p class="font-editorial text-2xl text-[var(--text-main)]">Nothing on your Someday List yet</p>
             <p class="text-xs text-[var(--text-muted)]">Add spots or moments you want to experience together.</p>
           </div>
@@ -6253,6 +6502,7 @@
       container.innerHTML = items.map((item) => {
         const createdMs = Number(item.createdAt) || 0;
         const itemId = escapeHtml(String(item.id || ""));
+        const isDone = isSomedayItemDone(item);
         const isPinned = Boolean(item.id && spaceData.somedayPinnedId === item.id);
         const dateLabel = createdMs > 0
           ? new Date(createdMs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -6261,11 +6511,11 @@
         return `
           <div class="surface-card p-3 flex items-center justify-between gap-2.5">
             <button type="button" data-toggle-someday="${itemId}" class="toggle-someday-btn flex items-start gap-2.5 text-left flex-1 min-w-0">
-              <span class="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center border ${item.done ? "accent-bg border-transparent" : "border-[var(--text-muted)]"} shrink-0">
-                ${item.done ? `<i class="fa-solid fa-check text-xs"></i>` : ""}
+              <span class="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center border ${isDone ? "accent-bg border-transparent" : "border-[var(--text-muted)]"} shrink-0">
+                ${isDone ? `<i class="fa-solid fa-check text-xs"></i>` : ""}
               </span>
               <div class="min-w-0 flex-1">
-                <span class="block text-xs break-words ${item.done ? "line-through text-[var(--text-muted)]" : "text-[var(--text-main)]"}">${escapeHtml(item.text)}</span>
+                <span class="block text-xs break-words ${isDone ? "line-through text-[var(--text-muted)]" : "text-[var(--text-main)]"}">${escapeHtml(item.text)}</span>
                 ${dateLabel ? `<span class="block text-xs text-[var(--text-muted)] mt-0.5">${dateLabel}</span>` : ""}
               </div>
             </button>
@@ -6283,9 +6533,15 @@
       container.querySelectorAll(".toggle-someday-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const targetId = btn.dataset.toggleSomeday;
-          const current = Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : items;
-          const updated = current.map((it) => it.id === targetId ? { ...it, done: !it.done } : it);
-          bg(updateDoc(doc(db, "rooms", activeRoomCode), { somedayItems: updated }));
+          const targetItem = items.find((it) => String(it.id) === String(targetId));
+          if (!targetItem) return;
+          const nextDone = !isSomedayItemDone(targetItem);
+          // One per-item field keeps simultaneous changes to other list items intact.
+          bg(updateDoc(
+            doc(db, "rooms", activeRoomCode),
+            new FieldPath("somedayDoneById", String(targetId)),
+            nextDone
+          ));
         });
       });
 
@@ -6630,12 +6886,12 @@
         savedBadge?.classList.remove("hidden");
         const choice = MOOD_CHOICES.find((c) => c.id === myToday.moodId) || { emoji: getMoodEmojiById(myToday.moodId), label: myToday.moodId };
         myBox.innerHTML = `
-          <div class="surface-pill rounded-2xl p-3 flex items-start justify-between gap-2">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="text-2xl shrink-0">${choice.emoji}</span>
+          <div class="mood-summary-card surface-pill rounded-2xl p-3.5 flex items-start justify-between gap-2">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="mood-summary-emoji text-2xl shrink-0">${choice.emoji}</span>
               <div class="min-w-0">
-                <p class="text-xs font-semibold text-[var(--text-main)]">${escapeHtml(choice.label)}</p>
-                ${myToday.note ? `<p class="text-xs text-[var(--text-muted)] mt-0.5 break-words">"${escapeHtml(myToday.note)}"</p>` : `<p class="text-xs text-[var(--text-muted)] mt-0.5">No note added</p>`}
+                <p class="mood-summary-title text-sm font-semibold text-[var(--text-main)]">${escapeHtml(choice.label)}</p>
+                ${myToday.note ? `<p class="mood-summary-note text-sm text-[var(--text-muted)] mt-1 break-words">"${escapeHtml(myToday.note)}"</p>` : `<p class="text-xs text-[var(--text-muted)] mt-1">No note added</p>`}
               </div>
             </div>
             <button type="button" id="clearTodayMoodBtn" class="text-xs text-[var(--text-muted)] hover:text-rose-400 shrink-0 px-2 py-1">Clear</button>
@@ -6657,11 +6913,11 @@
       if (partnerLatest && partnerLatest.moodId) {
         const pChoice = MOOD_CHOICES.find((c) => c.id === partnerLatest.moodId) || { emoji: getMoodEmojiById(partnerLatest.moodId), label: partnerLatest.moodId };
         partnerBox.innerHTML = `
-          <div class="surface-pill rounded-2xl p-3 flex items-start gap-2.5">
-            <span class="text-2xl shrink-0">${pChoice.emoji}</span>
+          <div class="mood-summary-card surface-pill rounded-2xl p-3.5 flex items-start gap-3">
+            <span class="mood-summary-emoji text-2xl shrink-0">${pChoice.emoji}</span>
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-[var(--text-main)]">${escapeHtml(pChoice.label)} · <span class="font-normal text-[var(--text-muted)]">${formatTimeAgo(partnerLatest.updatedAt)}</span></p>
-              ${partnerLatest.note ? `<p class="text-xs text-[var(--text-muted)] mt-0.5 break-words">"${escapeHtml(partnerLatest.note)}"</p>` : ""}
+              <p class="mood-summary-title text-sm font-semibold text-[var(--text-main)]">${escapeHtml(pChoice.label)} <span class="font-normal text-xs text-[var(--text-muted)]">· ${formatTimeAgo(partnerLatest.updatedAt)}</span></p>
+              ${partnerLatest.note ? `<p class="mood-summary-note text-sm text-[var(--text-muted)] mt-1 break-words">"${escapeHtml(partnerLatest.note)}"</p>` : ""}
             </div>
           </div>
         `;
@@ -6706,7 +6962,7 @@
         ].filter(Boolean).map((note) => `<p class="text-xs text-[var(--text-muted)] break-words">${note}</p>`).join("");
 
         daysHtml.push(`
-          <div class="surface-pill rounded-xl px-3 py-2 space-y-1.5">
+          <div class="mood-week-entry surface-pill rounded-xl px-3 py-2.5 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="text-[var(--text-muted)]">${dayLabel}</span>
               <div class="flex items-center gap-3">
@@ -6916,8 +7172,8 @@
 
     function getFeaturedSomedayItem() {
       const items = Array.isArray(spaceData.somedayItems) ? spaceData.somedayItems : [];
-      return items.find((item) => !item.done && item.id && item.id === spaceData.somedayPinnedId)
-        || items.find((item) => !item.done)
+      return items.find((item) => !isSomedayItemDone(item) && item.id && item.id === spaceData.somedayPinnedId)
+        || items.find((item) => !isSomedayItemDone(item))
         || null;
     }
 
@@ -6982,7 +7238,7 @@
       setTimeout(() => badge.remove(), 760);
     }
 
-    function flushPendingPings() {
+    async function flushPendingPings() {
       if (pingFlushTimer) {
         clearTimeout(pingFlushTimer);
         pingFlushTimer = null;
@@ -6990,26 +7246,34 @@
       if (!activeRoomCode || !currentUser || pendingPingCount <= 0) return;
 
       const count = pendingPingCount;
+      const roomCodeAtFlush = activeRoomCode;
+      const senderUidAtFlush = currentUser.uid;
       const todayKey = getLocalDateKey();
-      const nextTotal = (Number(spaceData.pingTotalCount) || 0) + count;
-      const nextToday = (spaceData.pingDayKey === todayKey ? (Number(spaceData.pingDayCount) || 0) : 0) + count;
-
       pendingPingCount = 0;
-      spaceData.pingTotalCount = nextTotal;
-      spaceData.pingDayKey = todayKey;
-      spaceData.pingDayCount = nextToday;
-      bg(updateDoc(doc(db, "rooms", activeRoomCode), {
-        pingTotalCount: nextTotal,
-        pingDayKey: todayKey,
-        pingDayCount: nextToday
-      }));
 
-      bg(addDoc(collection(db, "rooms", activeRoomCode, "pings"), {
-        senderUid: currentUser.uid,
+      // Write the ping event immediately. Firestore's persistent cache queues it
+      // locally while offline, independently of the aggregate-counter transform.
+      bg(addDoc(collection(db, "rooms", roomCodeAtFlush, "pings"), {
+        senderUid: senderUidAtFlush,
         type: "heart",
         count,
         createdAt: serverTimestamp()
       }));
+
+      // Use atomic transforms so both phones can increment shared totals without
+      // reading and replacing stale numbers. Field transforms are queued offline.
+      const increment = await firestoreIncrementPromise;
+      if (typeof increment === "function") {
+        bg(updateDoc(
+          doc(db, "rooms", roomCodeAtFlush),
+          "pingTotalCount", increment(count),
+          new FieldPath("pingDailyCounts", todayKey), increment(count)
+        ));
+      } else {
+        // These aggregate fields are not read by the current UI. The pings event
+        // log remains the source of truth when an older bundle lacks increment().
+        console.warn("This Firebase bundle does not export increment(); ping events are still saved.");
+      }
     }
 
     document.getElementById("thinkingOfYouBtn").addEventListener("click", async () => {
