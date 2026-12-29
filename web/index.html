@@ -1628,7 +1628,7 @@
     <!-- ==================== EMOJI REACTION PICKER MODAL (FOR CHAT, GALLERY & NOTES) ==================== -->
     <div id="emojiPickerModal" role="dialog" aria-modal="true" aria-label="Add reaction" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-[75] flex items-end justify-center p-0 md:items-center md:p-5">
       <div class="surface-card w-full md:max-w-xs max-h-[88vh] overflow-y-auto p-4 space-y-3 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between">
           <p class="text-xs font-semibold text-[var(--text-main)]">Add Reaction</p>
           <button type="button" aria-label="Close reaction picker" onclick="document.getElementById('emojiPickerModal').classList.add('hidden')" class="touch-44 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)]">
@@ -1681,7 +1681,7 @@
     <!-- ==================== QUICK DAILY RHYTHM / VIBE MODAL ==================== -->
     <div id="statusModal" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
       <div class="surface-card w-full md:max-w-sm max-h-[88vh] overflow-y-auto p-5 space-y-4 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between">
           <div>
             <h3 id="statusModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Daily Rhythm</h3>
@@ -1710,7 +1710,7 @@
 
     <div id="partnerStatusModal" role="dialog" aria-modal="true" aria-labelledby="partnerStatusModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
       <div class="surface-card w-full md:max-w-sm max-h-[88vh] overflow-y-auto p-5 space-y-4 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h3 id="partnerStatusModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Partner's rhythm</h3>
@@ -1731,7 +1731,7 @@
 
     <div id="importantDateModal" role="dialog" aria-modal="true" aria-labelledby="importantDateModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
       <form id="importantDateForm" class="surface-card w-full md:max-w-sm p-5 space-y-4 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between gap-3">
           <h3 id="importantDateModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Add an Important Date</h3>
           <button type="button" id="closeImportantDateModalBtn" aria-label="Close" class="touch-44 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)]">
@@ -1757,7 +1757,7 @@
 
     <div id="comfortPrefsModal" role="dialog" aria-modal="true" aria-labelledby="comfortPrefsModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
       <form id="comfortPrefsForm" class="surface-card w-full md:max-w-sm max-h-[88vh] overflow-y-auto no-scrollbar p-5 space-y-4 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between gap-3">
           <div>
             <h3 id="comfortPrefsModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">My Preferences</h3>
@@ -1799,7 +1799,6 @@
     <!-- ==================== IN-APP NOTIFICATIONS MODAL ==================== -->
     <div id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notificationsModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-5">
       <div class="surface-card w-full max-w-sm max-h-[78vh] flex flex-col p-5 space-y-3 !rounded-2xl">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between shrink-0">
           <div>
             <h3 id="notificationsModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Activity</h3>
@@ -1828,7 +1827,7 @@
     <!-- ==================== PROFILE EDIT MODAL ==================== -->
     <div id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
       <div class="surface-card w-full md:max-w-sm max-h-[88vh] overflow-y-auto p-5 space-y-4 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between">
           <h3 id="profileModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Your Profile</h3>
           <button type="button" aria-label="Close profile" onclick="document.getElementById('profileModal').classList.add('hidden')" class="touch-44 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)]">
@@ -1862,7 +1861,7 @@
     <!-- ==================== SPACE & THEME SETTINGS MODAL ==================== -->
     <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center p-0 md:items-center md:p-5">
       <div class="surface-card w-full md:max-w-sm max-h-[88vh] overflow-y-auto no-scrollbar p-5 space-y-4 !rounded-t-3xl md:!rounded-2xl" style="padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="w-10 h-1 rounded-full bg-[var(--text-muted)]/30 mx-auto mb-2 shrink-0"></div>
+        <div style="background:var(--text-muted);opacity:.3" class="w-10 h-1 rounded-full mx-auto mb-2 shrink-0"></div>
         <div class="flex items-center justify-between">
           <h3 id="settingsModalTitle" class="font-editorial text-3xl text-[var(--text-main)]">Space & Theme</h3>
           <button type="button" aria-label="Close settings" onclick="document.getElementById('settingsModal').classList.add('hidden')" class="touch-44 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)]">
