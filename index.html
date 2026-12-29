@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#171119" />
   <title>Toby</title>
   <link rel="stylesheet" href="./web/assets/tailwind.css">
@@ -46,6 +46,15 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     html, body {
@@ -60,6 +69,7 @@
       font-size: 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
     }
 
     /* Priority 1: Visible keyboard focus ring without removing outline globally */
@@ -702,7 +712,6 @@
       color: var(--chat-delete-color, #fb7185);
     }
     .comment-post-btn,
-    .react-post-btn,
     .open-picker-btn,
     .album-pill,
     #moodPrevWeekBtn,
@@ -1287,16 +1296,16 @@
                 <span id="whisperTagLabel" class="text-xs accent-text font-semibold truncate">Inside Whisper</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="pinWhisperBtn" aria-label="Pin or unpin note" class="hidden touch-44 w-11 h-11 rounded-full surface-pill flex items-center justify-center text-[var(--text-muted)] hover:accent-text transition" title="Pin / Unpin note">
+                <button type="button" id="pinWhisperBtn" aria-label="Pin or unpin note" class="hidden touch-44 w-11 h-11 rounded-full bg-transparent border border-transparent hover:bg-[var(--bg-elevated)] active:bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-muted)] hover:accent-text transition" title="Pin / Unpin note">
                   <i id="pinWhisperIcon" class="fa-regular fa-star text-xs" aria-hidden="true"></i>
                 </button>
-                <button type="button" id="deleteWhisperBtn" aria-label="Delete note" class="hidden touch-44 w-11 h-11 rounded-full surface-pill flex items-center justify-center text-[var(--text-muted)] hover:text-rose-400 transition" title="Delete note">
+                <button type="button" id="deleteWhisperBtn" aria-label="Delete note" class="hidden touch-44 w-11 h-11 rounded-full bg-transparent border border-transparent hover:bg-[var(--bg-elevated)] active:bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-muted)] hover:text-rose-400 transition" title="Delete note">
                   <i class="fa-regular fa-trash-can text-xs" aria-hidden="true"></i>
                 </button>
-                <button type="button" id="addCustomWhisperBtn" aria-label="Save an inside note for us" class="touch-44 w-11 h-11 rounded-full surface-pill flex items-center justify-center text-[var(--text-muted)] hover:accent-text transition" title="Save an inside note for us">
+                <button type="button" id="addCustomWhisperBtn" aria-label="Save an inside note for us" class="touch-44 w-11 h-11 rounded-full bg-transparent border border-transparent hover:bg-[var(--bg-elevated)] active:bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-muted)] hover:accent-text transition" title="Save an inside note for us">
                   <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
                 </button>
-                <button type="button" id="cycleWhisperBtn" aria-label="Next whisper" class="touch-44 w-11 h-11 rounded-full surface-pill flex items-center justify-center accent-text hover:opacity-90 transition" title="Next whisper">
+                <button type="button" id="cycleWhisperBtn" aria-label="Next whisper" class="touch-44 w-11 h-11 rounded-full bg-transparent border border-transparent hover:bg-[var(--bg-elevated)] active:bg-[var(--bg-elevated)] flex items-center justify-center accent-text hover:opacity-90 transition" title="Next whisper">
                   <i class="fa-solid fa-rotate-right text-xs" aria-hidden="true"></i>
                 </button>
               </div>
@@ -2580,16 +2589,21 @@
         const capMedia = cap?.Plugins?.Media;
 
         if (isNative && capMedia?.savePhoto) {
-          try {
-            await capMedia.savePhoto({
-              path: activeViewerDataUrl,
-              albumIdentifier: "Toby"
-            });
-          } catch (mediaErr) {
-            await capMedia.savePhoto({
-              path: activeViewerDataUrl
-            });
+          const albumsResult = await capMedia.getAlbums();
+          let albums = albumsResult?.albums || [];
+          let album = albums.find(a => a.name === "Toby");
+
+          if (!album) {
+            await capMedia.createAlbum({ name: "Toby" });
+            const refreshedAlbumsResult = await capMedia.getAlbums();
+            albums = refreshedAlbumsResult?.albums || [];
+            album = albums.find(a => a.name === "Toby");
           }
+
+          await capMedia.savePhoto({
+            path: activeViewerDataUrl,
+            albumIdentifier: album.identifier
+          });
           showToast("Saved to Gallery");
           setTimeout(() => { label.textContent = "Save"; }, 1800);
           return;
@@ -3794,7 +3808,7 @@
       whisperIndex = whisperIndex % list.length;
       const item = list[whisperIndex];
 
-      const tagPrefix = item.pinned ? "★ Pinned · " : "";
+      const tagPrefix = item.pinned ? "★ " : "";
       document.getElementById("whisperTagLabel").textContent = tagPrefix + (item.tag || "Inside Whisper");
       document.getElementById("dailyWhisperText").textContent = item.text;
 
@@ -5910,6 +5924,72 @@
       const pinnedBanner = document.getElementById("pinnedNoteBanner");
       const pinnedText = document.getElementById("pinnedNoteText");
 
+      function attachHeartLongPress(btn, postId, commentIdx = null, emoji = "♡") {
+        let timer = null;
+        let start = null;
+        let suppressUntil = 0;
+
+        const removePressListeners = () => {
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onCancel);
+          document.removeEventListener("scroll", onScroll, true);
+        };
+        const clearPress = () => {
+          if (timer) clearTimeout(timer);
+          timer = null;
+          start = null;
+          removePressListeners();
+        };
+        const openPicker = () => {
+          openEmojiPicker("posts", postId, commentIdx);
+          suppressUntil = Date.now() + 1200;
+        };
+        const onMove = (event) => {
+          if (!start || event.pointerId !== start.pointerId) return;
+          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearPress();
+        };
+        const onUp = (event) => {
+          if (start?.pointerId === event.pointerId) clearPress();
+        };
+        const onCancel = (event) => {
+          if (start?.pointerId === event.pointerId) clearPress();
+        };
+        const onScroll = () => clearPress();
+
+        btn.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          clearPress();
+          start = {
+            pointerId: event.pointerId,
+            x: event.clientX,
+            y: event.clientY
+          };
+          document.addEventListener("pointermove", onMove);
+          document.addEventListener("pointerup", onUp);
+          document.addEventListener("pointercancel", onCancel);
+          document.addEventListener("scroll", onScroll, true);
+          timer = setTimeout(() => {
+            if (!start || start.pointerId !== event.pointerId) return;
+            timer = null;
+            openPicker();
+          }, 450);
+        });
+        btn.addEventListener("contextmenu", (event) => {
+          event.preventDefault();
+          clearPress();
+          openPicker();
+        });
+        btn.addEventListener("click", async (event) => {
+          if (Date.now() < suppressUntil) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          await toggleTargetReaction("posts", postId, emoji, commentIdx);
+        });
+      }
+
       const pinnedPost = spaceData.pinnedNoteId
         ? posts.find((p) => p.id === spaceData.pinnedNoteId)
         : null;
@@ -5949,14 +6029,17 @@
 
         const heartUids = Array.isArray(reactions["♡"]) ? reactions["♡"] : [];
         const heartActive = heartUids.includes(currentUser.uid);
+        const hasOtherReaction = Object.entries(reactions).some(([emoji, uids]) =>
+          emoji !== "♡" && Array.isArray(uids) && uids.length > 0
+        );
 
         const activeEmojiPills = Object.entries(reactions)
           .filter(([emoji, uids]) => emoji !== "♡" && Array.isArray(uids) && uids.length > 0)
           .map(([emoji, uids]) => {
             const active = uids.includes(currentUser.uid);
             return `
-              <button type="button" data-react-post="${post.id}" data-emoji="${escapeHtml(emoji)}"
-                class="react-post-btn flex items-center gap-1 px-2.5 py-1 rounded-full surface-pill text-xs transition ${active ? "border border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-main)]"}">
+              <button type="button" data-react-post="${post.id}" data-reaction-heart-post="${post.id}" data-reaction-emoji="${escapeHtml(emoji)}" data-emoji="${escapeHtml(emoji)}"
+                class="react-post-btn flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-[var(--bg-elevated)] border border-[var(--border-soft)] transition ${active ? "border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-main)]"}">
                 <span>${escapeHtml(emoji)}</span>
                 <span class="text-xs">${uids.length}</span>
               </button>
@@ -5992,19 +6075,15 @@
 
             <p class="text-sm text-[var(--text-main)]/95 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(post.content)}</p>
 
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-soft)] text-xs text-[var(--text-muted)]">
+            <div class="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" data-react-post="${post.id}" data-emoji="♡"
-                  class="react-post-btn flex items-center gap-1 px-2.5 py-1 rounded-full surface-pill text-xs transition ${heartActive ? "border border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-muted)]"}">
+                ${heartUids.length > 0 || !hasOtherReaction ? `
+                <button type="button" data-react-post="${post.id}" data-note-heart-post="${post.id}" data-emoji="♡" aria-label="Heart note (hold for more reactions)"
+                  class="react-post-btn flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-[var(--bg-elevated)] border border-[var(--border-soft)] transition ${heartActive ? "border-[var(--accent)] accent-soft-bg font-semibold" : "text-[var(--text-muted)]"}">
                   <span>♡</span>
                   ${heartUids.length > 0 ? `<span class="text-xs">${heartUids.length}</span>` : ""}
-                </button>
+                </button>` : ""}
                 ${activeEmojiPills}
-                <button type="button" data-open-picker="${post.id}" title="Add reaction"
-                  class="open-picker-btn flex items-center gap-1 px-2.5 py-1 rounded-full surface-pill text-xs text-[var(--text-muted)] hover:accent-text transition">
-                  <i class="fa-regular fa-face-smile"></i>
-                  <span class="text-xs font-semibold">+</span>
-                </button>
               </div>
               <button data-comment="${post.id}" class="comment-post-btn flex items-center gap-1.5 hover:text-[var(--text-main)] shrink-0">
                 <i class="fa-regular fa-comment"></i>
@@ -6016,8 +6095,10 @@
               <div class="bg-[var(--bg-elevated)] rounded-xl p-2.5 space-y-2">
                 ${comments.map((c, idx) => {
                   const cReactions = c.reactions || {};
+                  const cHeartUids = Array.isArray(cReactions["♡"]) ? cReactions["♡"] : [];
+                  const cHeartActive = cHeartUids.includes(currentUser.uid);
                   const cPills = Object.entries(cReactions)
-                    .filter(([, uids]) => Array.isArray(uids) && uids.length > 0)
+                    .filter(([emoji, uids]) => emoji !== "♡" && Array.isArray(uids) && uids.length > 0)
                     .map(([emoji, uids]) => {
                       const active = uids.includes(currentUser.uid);
                       return `
@@ -6032,9 +6113,10 @@
                     <div class="space-y-1">
                       <div class="flex items-start justify-between gap-2">
                         <p class="text-xs text-[var(--text-muted)] break-words flex-1 min-w-0"><span class="accent-text font-medium">${escapeHtml(c.authorName)}:</span> ${escapeHtml(c.text)}</p>
-                        <button type="button" data-open-comment-picker="${post.id}" data-comment-idx="${idx}" title="React to reply" aria-label="React to reply"
-                          class="open-comment-picker-btn w-11 h-11 rounded-full surface-pill text-xs text-[var(--text-muted)] hover:accent-text flex items-center justify-center shrink-0">
-                          <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
+                        <button type="button" data-comment-heart-post="${post.id}" data-comment-idx="${idx}" aria-label="Heart reply (hold for more reactions)"
+                          class="comment-heart-btn inline-flex items-center gap-0.5 px-2 py-1 rounded-full surface-pill text-xs transition shrink-0 ${cHeartActive ? "accent-text font-semibold" : "text-[var(--text-muted)]"}">
+                          <span>♡</span>
+                          ${cHeartUids.length > 0 ? `<span>${cHeartUids.length}</span>` : ""}
                         </button>
                       </div>
                       ${cPills ? `<div class="flex items-center gap-1 flex-wrap">${cPills}</div>` : ""}
@@ -6080,16 +6162,21 @@
 
       list.querySelectorAll(".react-post-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          if (btn.dataset.noteHeartPost || btn.dataset.reactionHeartPost) return;
           await toggleTargetReaction("posts", btn.dataset.reactPost, btn.dataset.emoji);
         });
       });
 
-      list.querySelectorAll(".open-picker-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openEmojiPicker("posts", btn.dataset.openPicker));
+      list.querySelectorAll("[data-note-heart-post]").forEach((btn) => {
+        attachHeartLongPress(btn, btn.dataset.noteHeartPost);
       });
 
-      list.querySelectorAll(".open-comment-picker-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openEmojiPicker("posts", btn.dataset.openCommentPicker, Number(btn.dataset.commentIdx)));
+      list.querySelectorAll("[data-reaction-heart-post]").forEach((btn) => {
+        attachHeartLongPress(btn, btn.dataset.reactionHeartPost, null, btn.dataset.reactionEmoji);
+      });
+
+      list.querySelectorAll("[data-comment-heart-post]").forEach((btn) => {
+        attachHeartLongPress(btn, btn.dataset.commentHeartPost, Number(btn.dataset.commentIdx));
       });
 
       list.querySelectorAll(".react-comment-btn").forEach((btn) => {
