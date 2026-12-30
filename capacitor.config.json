@@ -1,6 +1,6 @@
 ﻿{
-  "appId": "com.zainola.lereio",
-  "appName": "Lereio",
+  "appId": "com.toby.app",
+  "appName": "Toby",
   "webDir": "web",
   "plugins": {
     "GoogleAuth": {
