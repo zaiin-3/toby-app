@@ -1,4 +1,4 @@
-package com.zainola.lereio;
+package com.toby.app;
 
 import com.getcapacitor.BridgeActivity;
 

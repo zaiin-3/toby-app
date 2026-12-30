@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Toby</string>
     <string name="title_activity_main">Toby</string>
-    <string name="package_name">com.zainola.lereio</string>
-    <string name="custom_url_scheme">com.zainola.lereio</string>
+    <string name="package_name">com.toby.app</string>
+    <string name="custom_url_scheme">com.toby.app</string>
 </resources>
